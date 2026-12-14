@@ -226,7 +226,8 @@ body {
   position: absolute;
   width: 0;
   height: 0;
-  overflow: hidden;
+  overflow: visible;
+  pointer-events: none;
 }
 
 .pill {
@@ -1055,12 +1056,6 @@ body {
 }
 
 .print-liquid-btn {
-  --liquid-x: 0px;
-  --liquid-y: 0px;
-  --liquid-press: 1;
-  --liquid-sx: 1;
-  --liquid-sy: 1;
-  --liquid-rot: 0deg;
   position: relative;
   display: flex;
   align-items: center;
@@ -1068,92 +1063,22 @@ body {
   width: 48px;
   height: 48px;
   padding: 16px;
-  overflow: visible;
   border: 0;
-  background: transparent;
+  background: #171717;
   cursor: pointer;
   appearance: none;
-  isolation: isolate;
-  touch-action: none;
-  transform: translate(var(--liquid-x), var(--liquid-y)) scale(var(--liquid-press));
-  transition: transform 0.58s cubic-bezier(0.22, 1.18, 0.36, 1);
-}
-
-.print-liquid {
-  position: absolute;
-  top: -48px;
-  right: 0;
-  bottom: -48px;
-  left: 0;
-  z-index: 0;
-  pointer-events: none;
-  filter: none;
-}
-
-.print-liquid-mass,
-.print-liquid-drip {
-  position: absolute;
-  background: #171717;
-}
-
-.print-liquid-mass {
-  top: 48px;
-  left: 0;
-  width: 48px;
-  height: 48px;
-  transform: rotate(var(--liquid-rot)) scale(var(--liquid-sx), var(--liquid-sy));
-  transform-origin: 50% 50%;
-  transition:
-    top 0.58s cubic-bezier(0.22, 1.18, 0.36, 1),
-    height 0.58s cubic-bezier(0.22, 1.18, 0.36, 1),
-    border-radius 0.58s cubic-bezier(0.34, 1.35, 0.64, 1),
-    transform 0.58s cubic-bezier(0.22, 1.18, 0.36, 1);
-}
-
-.print-liquid-drip {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  opacity: 0;
-  transition:
-    transform 0.62s cubic-bezier(0.22, 1.28, 0.36, 1),
-    opacity 0.28s ease,
-    width 0.5s cubic-bezier(0.22, 1.18, 0.36, 1),
-    height 0.5s cubic-bezier(0.22, 1.18, 0.36, 1);
-}
-
-.print-liquid-drip-b {
-  width: 10px;
-  height: 10px;
-  transition-delay: 0.05s;
+  transform: scale(1);
+  transition: transform 0.55s cubic-bezier(0.34, 1.72, 0.42, 1);
 }
 
 .print-detail-back {
   margin-left: -24px;
   border-radius: 0 24px 20px 0;
-}
-
-.print-detail-back .print-liquid-mass {
-  border-radius: 0 24px 20px 0;
-}
-
-.print-detail-back .print-liquid-drip-a {
-  left: 16px;
-  top: 80px;
-  transform: translateY(-6px) scale(0.28);
-}
-
-.print-detail-back .print-liquid-drip-b {
-  left: 21px;
-  top: 86px;
-  transform: translateY(-8px) scale(0.2);
+  transform-origin: 0% 50%;
 }
 
 .print-detail-back img {
-  position: relative;
-  z-index: 1;
   display: block;
-  transition: transform 0.58s cubic-bezier(0.22, 1.18, 0.36, 1);
 }
 
 .print-detail-human {
@@ -1337,98 +1262,30 @@ body {
 .print-detail-cart-btn {
   margin-right: -32px;
   border-radius: 24px 0 0 24px;
-}
-
-.print-detail-cart-btn .print-liquid-mass {
-  border-radius: 24px 0 0 24px;
-}
-
-.print-detail-cart-btn .print-liquid-drip-a {
-  right: 16px;
-  left: auto;
-  top: 48px;
-  transform: translateY(6px) scale(0.28);
-}
-
-.print-detail-cart-btn .print-liquid-drip-b {
-  right: 21px;
-  left: auto;
-  top: 48px;
-  transform: translateY(8px) scale(0.2);
+  transform-origin: 100% 50%;
 }
 
 .print-detail-cart-btn img {
-  position: relative;
-  z-index: 1;
   display: block;
   width: 16px;
   height: 16px;
-  transition: transform 0.58s cubic-bezier(0.22, 1.18, 0.36, 1);
 }
 
-@media (min-width: 761px) {
-  .print-liquid-btn:is(:hover, :focus-visible) .print-liquid {
-    filter: url(#print-liquid-goo);
+@media (hover: hover) and (pointer: fine) {
+  .print-liquid-btn:is(:hover, :focus-visible) {
+    transform: scale(1.14);
   }
+}
 
-  .print-detail-back:is(:hover, :focus-visible) {
-    transform: translate(var(--liquid-x), calc(var(--liquid-y) + 12px)) scale(var(--liquid-press));
-  }
-
-  .print-detail-back:is(:hover, :focus-visible) .print-liquid-mass {
-    height: 66px;
-    border-radius: 8px 22px 32px 18px;
-  }
-
-  .print-detail-back:is(:hover, :focus-visible) .print-liquid-drip-a {
-    opacity: 1;
-    transform: translateY(14px) scale(1);
-  }
-
-  .print-detail-back:is(:hover, :focus-visible) .print-liquid-drip-b {
-    opacity: 1;
-    transform: translateY(26px) scale(1);
-  }
-
-  .print-detail-back:is(:hover, :focus-visible) img {
-    transform: translateY(7px);
-  }
-
-  .print-detail-cart-btn:is(:hover, :focus-visible) {
-    transform: translate(var(--liquid-x), calc(var(--liquid-y) - 12px)) scale(var(--liquid-press));
-  }
-
-  .print-detail-cart-btn:is(:hover, :focus-visible) .print-liquid-mass {
-    top: 30px;
-    height: 66px;
-    border-radius: 32px 18px 8px 22px;
-  }
-
-  .print-detail-cart-btn:is(:hover, :focus-visible) .print-liquid-drip-a {
-    opacity: 1;
-    transform: translateY(-14px) scale(1);
-  }
-
-  .print-detail-cart-btn:is(:hover, :focus-visible) .print-liquid-drip-b {
-    opacity: 1;
-    transform: translateY(-26px) scale(1);
-  }
-
-  .print-detail-cart-btn:is(:hover, :focus-visible) img {
-    transform: translateY(-7px);
-  }
+.print-liquid-btn:active {
+  transform: scale(0.86);
+  transition-duration: 0.12s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .print-liquid-btn:focus-visible {
   outline: 2px solid #171717;
   outline-offset: 4px;
-}
-
-.print-liquid-btn.is-pressed:focus,
-.print-liquid-btn.is-pressed:focus-visible,
-.print-liquid-btn.is-dragging:focus,
-.print-liquid-btn.is-dragging:focus-visible {
-  outline: none;
 }
 
 body.is-print-open {
@@ -2354,17 +2211,15 @@ body.is-print-open {
 }
 
 @media (max-width: 900px) and (min-width: 761px) {
-  .ui-gallery {
+  .ui-gallery,
+  .prints-gallery,
+  .stage.is-prints .prints-gallery {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .hero-human,
   .stage.is-prints .hero-human {
     display: none;
-  }
-
-  .stage.is-prints .prints-gallery {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .stage.is-prints .prints-gallery .print-mockup:nth-child(3n + 1):last-child {
@@ -2392,6 +2247,10 @@ body.is-print-open {
   .stage.is-prints .prints-gallery {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;
+  }
+
+  .stage.is-prints .prints-gallery .print-mockup:nth-child(3n + 1):last-child {
+    grid-column: auto;
   }
 
   .print-card {
@@ -2571,86 +2430,6 @@ body.is-print-open {
   .print-liquid-btn:focus,
   .print-liquid-btn:focus-visible {
     outline: none;
-  }
-
-  .print-liquid-btn.is-pressed:not(.is-dragging) {
-    transition: transform 0.14s ease-out;
-  }
-
-  .print-liquid-btn.is-pressed:focus-visible,
-  .print-liquid-btn.is-dragging,
-  .print-liquid-btn.is-dragging:focus-visible {
-    outline: none;
-  }
-
-  .print-liquid-btn.is-pressed:not(.is-dragging) .print-liquid {
-    filter: none;
-  }
-
-  .print-liquid-btn.is-pressed:not(.is-dragging) .print-liquid-mass {
-    top: 48px;
-    height: 48px;
-  }
-
-  .print-detail-back.is-pressed:not(.is-dragging) .print-liquid-mass {
-    border-radius: 0 24px 20px 0;
-  }
-
-  .print-detail-cart-btn.is-pressed:not(.is-dragging) .print-liquid-mass {
-    border-radius: 24px 0 0 24px;
-  }
-
-  .print-liquid-btn.is-pressed:not(.is-dragging) .print-liquid-drip,
-  .print-liquid-btn.is-pressed:not(.is-dragging) img {
-    transform: none;
-  }
-
-  .print-liquid-btn.is-pressed:not(.is-dragging) .print-liquid-drip {
-    opacity: 0;
-  }
-
-  .print-liquid-btn.is-dragging {
-    z-index: 4;
-    transition: none;
-  }
-
-  .print-liquid-btn.is-dragging .print-liquid-mass,
-  .print-liquid-btn.is-dragging .print-liquid-drip,
-  .print-liquid-btn.is-dragging img {
-    transition: none;
-  }
-
-  .print-liquid-btn.is-dragging .print-liquid {
-    filter: url(#print-liquid-goo);
-  }
-
-  .print-detail-back.is-dragging .print-liquid-mass {
-    border-radius: 16px 28px 22px 14px;
-  }
-
-  .print-detail-cart-btn.is-dragging .print-liquid-mass {
-    border-radius: 28px 16px 14px 22px;
-  }
-
-  .print-liquid-btn.is-dragging .print-liquid-drip-a,
-  .print-liquid-btn.is-dragging .print-liquid-drip-b {
-    opacity: 1;
-  }
-
-  .print-detail-back.is-dragging .print-liquid-drip-a {
-    transform: translate(calc(var(--liquid-x) * 0.38), calc(var(--liquid-y) * 0.38 + 12px)) scale(1);
-  }
-
-  .print-detail-back.is-dragging .print-liquid-drip-b {
-    transform: translate(calc(var(--liquid-x) * 0.58), calc(var(--liquid-y) * 0.58 + 18px)) scale(0.78);
-  }
-
-  .print-detail-cart-btn.is-dragging .print-liquid-drip-a {
-    transform: translate(calc(var(--liquid-x) * 0.38), calc(var(--liquid-y) * 0.38 - 12px)) scale(1);
-  }
-
-  .print-detail-cart-btn.is-dragging .print-liquid-drip-b {
-    transform: translate(calc(var(--liquid-x) * 0.58), calc(var(--liquid-y) * 0.58 - 18px)) scale(0.78);
   }
 
   .code-panel {
@@ -3173,8 +2952,6 @@ body.is-cart-open {
 
   .print-detail,
   .print-liquid-btn,
-  .print-liquid-mass,
-  .print-liquid-drip,
   .print-liquid-btn img,
   .ink-frame,
   .mockup-room,
@@ -3182,19 +2959,8 @@ body.is-cart-open {
     transition: none;
   }
 
-  .print-liquid-btn:is(:hover, :focus-visible),
-  .print-liquid-btn:is(:hover, :focus-visible) img {
+  .print-liquid-btn:is(:hover, :focus-visible, :active) {
     transform: none;
-  }
-
-  .print-detail-back:is(:hover, :focus-visible) .print-liquid-mass,
-  .print-detail-cart-btn:is(:hover, :focus-visible) .print-liquid-mass {
-    top: 48px;
-    height: 48px;
-  }
-
-  .print-liquid-drip {
-    display: none;
   }
 
   .print-mockup:is(:hover, :focus-within) .mockup-room,

@@ -30,7 +30,7 @@
       href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Inter:wght@400&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./style.css?v=134" />
+    <link rel="stylesheet" href="./style.css?v=140" />
     <link rel="stylesheet" href="./navigation.css?v=5" />
     <style>
       @media (max-width: 760px) {
@@ -45,8 +45,13 @@
         .hero-human {
           display: flex !important;
         }
-        .ui-gallery {
+        .ui-gallery,
+        .prints-gallery,
+        .stage.is-prints .prints-gallery {
           grid-template-columns: minmax(0, 1fr) !important;
+        }
+        .stage.is-prints .prints-gallery .print-mockup:nth-child(3n + 1):last-child {
+          grid-column: auto !important;
         }
       }
     </style>
@@ -67,16 +72,6 @@
         <feTurbulence type="fractalNoise" baseFrequency="0.018 0.042" numOctaves="2" seed="4" result="noise" />
         <feGaussianBlur in="noise" stdDeviation="0.8" result="soft" />
         <feDisplacementMap in="SourceGraphic" in2="soft" scale="18" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-      <filter id="print-liquid-goo" x="-80%" y="-140%" width="260%" height="380%">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="blur" />
-        <feColorMatrix
-          in="blur"
-          type="matrix"
-          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"
-          result="goo"
-        />
-        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
       </filter>
       <filter id="pill-frost-noise">
         <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" seed="2" result="grain" />
@@ -957,11 +952,6 @@
             data-node-id="58:940"
             aria-label="Back"
           >
-            <span class="print-liquid" aria-hidden="true">
-              <span class="print-liquid-mass"></span>
-              <span class="print-liquid-drip print-liquid-drip-a"></span>
-              <span class="print-liquid-drip print-liquid-drip-b"></span>
-            </span>
             <img src="./assets/akar-icons-arrow-back.svg" width="14" height="12.6667" alt="" />
           </button>
           <div class="print-detail-human" data-node-id="58:955" aria-hidden="true">
@@ -982,6 +972,12 @@
 
           <div class="print-detail-copy" data-node-id="58:931">
             <div class="print-detail-copy-top">
+              <div class="print-size-switch" data-print-sizes data-node-id="58:927">
+                <button type="button" data-size-pick="A4">A4</button>
+                <button type="button" data-size-pick="A3">A3</button>
+                <button type="button" data-size-pick="A2">A2</button>
+                <button type="button" data-size-pick="A1">A1</button>
+              </div>
               <p class="print-detail-edition" data-print-edition>063</p>
               <h2 id="print-detail-title" data-print-title>MIU’</h2>
               <p class="print-detail-note" data-print-note></p>
@@ -1002,12 +998,6 @@
                 after Shopify checkout. This page does not generate a shipping label.
               </p>
               <p class="print-detail-price" data-print-price>£24</p>
-              <div class="print-size-switch" data-print-sizes data-node-id="58:927">
-                <button type="button" data-size-pick="A4">A4</button>
-                <button type="button" data-size-pick="A3">A3</button>
-                <button type="button" data-size-pick="A2">A2</button>
-                <button type="button" data-size-pick="A1">A1</button>
-              </div>
             </div>
           </div>
         </div>
@@ -1020,11 +1010,6 @@
             data-print-add
             data-node-id="58:937"
           >
-            <span class="print-liquid" aria-hidden="true">
-              <span class="print-liquid-mass"></span>
-              <span class="print-liquid-drip print-liquid-drip-a"></span>
-              <span class="print-liquid-drip print-liquid-drip-b"></span>
-            </span>
             <img
               src="./assets/coolicons_shopping-cart-fill-round.svg"
               width="42"
@@ -1050,11 +1035,6 @@
             data-component-close
             aria-label="Back"
           >
-            <span class="print-liquid" aria-hidden="true">
-              <span class="print-liquid-mass"></span>
-              <span class="print-liquid-drip print-liquid-drip-a"></span>
-              <span class="print-liquid-drip print-liquid-drip-b"></span>
-            </span>
             <img src="./assets/akar-icons-arrow-back.svg" width="14" height="12.6667" alt="" />
           </button>
           <p class="component-detail-flag">Digital</p>
@@ -1087,11 +1067,6 @@
             aria-label="Add component to cart"
             data-component-add
           >
-            <span class="print-liquid" aria-hidden="true">
-              <span class="print-liquid-mass"></span>
-              <span class="print-liquid-drip print-liquid-drip-a"></span>
-              <span class="print-liquid-drip print-liquid-drip-b"></span>
-            </span>
             <img
               src="./assets/coolicons_shopping-cart-fill-round.svg"
               width="42"
@@ -1133,6 +1108,6 @@
     </div>
 
     <script src="./navigation.js?v=4"></script>
-    <script type="module" src="./main.js?v=79"></script>
+    <script type="module" src="./main.js?v=81"></script>
   </body>
 </html>
