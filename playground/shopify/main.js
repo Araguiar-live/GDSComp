@@ -16,6 +16,20 @@ const ctx = canvas?.getContext("2d", { alpha: true, desynchronized: true }) ?? n
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mobileDots = window.matchMedia("(max-width: 760px)");
 const MAX_CANVAS_PIXELS = 1_400_000;
+const PAGE_CHROME = "#365d69";
+const PRINT_CHROME = "#f3f3ef";
+
+function setSurfaceChrome(open) {
+  document.body.classList.toggle("is-print-open", open);
+  let meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.setAttribute("name", "theme-color");
+    document.head.appendChild(meta);
+  }
+  const mobileChrome = window.matchMedia("(max-width: 760px)").matches;
+  meta.setAttribute("content", open && mobileChrome ? PRINT_CHROME : PAGE_CHROME);
+}
 const DOT_PAD = 16;
 const DOT_RADIUS = 12;
 
@@ -437,7 +451,7 @@ function initPill() {
   const pill = document.querySelector(".pill");
   if (!pill) return;
 
-  const left = { components: 8, prints: 132 };
+  const left = { components: 132, prints: 8 };
   const blob = createSpring(left.components, { stiffness: 240, damping: 14, mass: 1 });
   const trail = createSpring(left.components, { stiffness: 92, damping: 11, mass: 1.15 });
   let prints = false;
@@ -528,7 +542,7 @@ function initPill() {
       const detail = document.querySelector("[data-print-detail]");
       if (detail) {
         detail.hidden = true;
-        document.body.classList.remove("is-print-open");
+        setSurfaceChrome(false);
       }
     }
   };
@@ -809,14 +823,14 @@ function initPrints() {
     printSheet?.classList.toggle("is-landscape", Boolean(item.landscape));
     applySize(item.iso);
     detail.hidden = false;
-    document.body.classList.add("is-print-open");
+    setSurfaceChrome(true);
     history.replaceState(null, "", `#print/${item.id}`);
     detail.querySelector("[data-print-close]")?.focus();
   };
 
   const close = () => {
     detail.hidden = true;
-    document.body.classList.remove("is-print-open");
+    setSurfaceChrome(false);
     if (location.hash.startsWith("#print/")) {
       history.replaceState(null, "", `${location.pathname}${location.search}`);
     }
@@ -900,13 +914,13 @@ function initComponents() {
     if (price) price.textContent = item.price;
     if (teaser) teaser.textContent = item.teaser;
     detail.hidden = false;
-    document.body.classList.add("is-print-open");
+    setSurfaceChrome(true);
     detail.querySelector("[data-component-close]")?.focus();
   };
 
   const close = () => {
     detail.hidden = true;
-    document.body.classList.remove("is-print-open");
+    setSurfaceChrome(false);
   };
 
   gallery.addEventListener("click", (event) => {
