@@ -457,9 +457,9 @@ function initPill() {
   if (!pill) return;
 
   const left = { components: 132, prints: 8 };
-  const blob = createSpring(left.components, { stiffness: 240, damping: 14, mass: 1 });
-  const trail = createSpring(left.components, { stiffness: 92, damping: 11, mass: 1.15 });
-  let prints = false;
+  const blob = createSpring(left.prints, { stiffness: 240, damping: 14, mass: 1 });
+  const trail = createSpring(left.prints, { stiffness: 92, damping: 11, mass: 1.15 });
+  let prints = true;
   let hover = false;
   let ticking = false;
   let last = performance.now();

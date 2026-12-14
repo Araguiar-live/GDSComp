@@ -11,7 +11,7 @@
       href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Inter:wght@400&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./style.css?v=126" />
+    <link rel="stylesheet" href="./style.css?v=127" />
     <link rel="stylesheet" href="./navigation.css?v=2" />
     <style>
       @media (max-width: 760px) {
@@ -71,7 +71,7 @@
     </svg>
 
     <div class="app">
-      <section class="stage" id="top">
+      <section class="stage is-prints" id="top">
         <div class="stage-glows" aria-hidden="true">
           <div class="glow glow-a">
             <img src="./assets/glow-ellipse-346.svg" width="1101" height="960" alt="" />
@@ -105,10 +105,10 @@
           <div class="actions">
             <button
               id="ui-components"
-              class="pill"
+              class="pill is-prints"
               type="button"
-              aria-pressed="false"
-              aria-label="UI Components"
+              aria-pressed="true"
+              aria-label="Prints"
             >
               <span class="pill-material" aria-hidden="true">
                 <span class="pill-refract"></span>
@@ -154,7 +154,7 @@
         <div class="hero-band">
           <div class="hero" data-dot-safe data-dot-pad="8" data-dot-fade="72">
             <p class="hero-kicker">Paper &amp; Goods_.</p>
-            <h1 class="hero-title" data-hero-title>UI, live</h1>
+            <h1 class="hero-title" data-hero-title>Objects, live</h1>
             <img
               class="hero-rule"
               src="./assets/vector-hero-line.svg"
@@ -162,7 +162,7 @@
               height="0.5"
               alt=""
             />
-            <p class="hero-sub" data-hero-sub>Components you can buy, then copy — source arrives after checkout.</p>
+            <p class="hero-sub" data-hero-sub>Things that started as experiments and ended up on walls.</p>
           </div>
           <div
             class="hero-human"
@@ -207,7 +207,7 @@
           </div>
         </div>
 
-        <div class="ui-gallery" data-ui-gallery data-node-id="25:280-cards">
+        <div class="ui-gallery" data-ui-gallery data-node-id="25:280-cards" aria-hidden="true">
           <div class="ui-col">
             <article class="ui-card" data-node-id="29:308" data-component="folders">
               <header class="ui-card-head">
@@ -486,7 +486,7 @@
           </div>
         </div>
 
-        <div class="prints-gallery" data-prints-gallery aria-hidden="true">
+        <div class="prints-gallery" data-prints-gallery aria-hidden="false">
           <div class="prints-mockups">
             <article
               class="print-card print-mockup is-mono"
@@ -1108,6 +1108,6 @@
     </div>
 
     <script src="./navigation.js?v=4"></script>
-    <script type="module" src="./main.js?v=78"></script>
+    <script type="module" src="./main.js?v=79"></script>
   </body>
 </html>

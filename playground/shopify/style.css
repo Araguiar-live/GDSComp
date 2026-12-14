@@ -235,12 +235,12 @@ body {
   --blob: 46px;
   --mx: 50%;
   --my: 30%;
-  --blob-x: 132px;
-  --trail-x: 132px;
+  --blob-x: 8px;
+  --trail-x: 8px;
   --trail-opacity: 0;
   --stretch-x: 1;
   --stretch-y: 1;
-  --progress: 0;
+  --progress: 1;
   position: relative;
   isolation: isolate;
   overflow: hidden;
