@@ -11,9 +11,11 @@ const catalogReady = hydrateLiveCatalog().then((result) => {
 
 const canvas = document.querySelector(".dots");
 const stage = document.querySelector(".stage");
-const ctx = canvas.getContext("2d", { alpha: true });
+const boot = document.querySelector("[data-boot]");
+const ctx = canvas?.getContext("2d", { alpha: true, desynchronized: true }) ?? null;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mobileDots = window.matchMedia("(max-width: 760px)");
+const MAX_CANVAS_PIXELS = 1_400_000;
 const DOT_PAD = 16;
 const DOT_RADIUS = 12;
 
@@ -33,8 +35,17 @@ const blobs = [
 let width = 0;
 let height = 0;
 let dpr = 1;
+let originLeft = 0;
+let originTop = 0;
 let frame = { x: DOT_PAD, y: DOT_PAD, w: 0, h: 0 };
 const exclusions = [];
+
+function cacheOrigin() {
+  if (!canvas) return;
+  const origin = canvas.getBoundingClientRect();
+  originLeft = origin.left;
+  originTop = origin.top;
+}
 
 function readBounds() {
   frame = {
@@ -149,7 +160,8 @@ function fbm(x, y) {
   let sum = 0;
   let amp = 0.52;
   let freq = 1;
-  for (let i = 0; i < 5; i += 1) {
+  const octaves = mobileDots.matches ? 2 : 5;
+  for (let i = 0; i < octaves; i += 1) {
     sum += amp * valueNoise(x * freq, y * freq);
     freq *= 2.03;
     amp *= 0.5;
@@ -181,15 +193,21 @@ function densityAt(nx, ny, t) {
 }
 
 function resize() {
+  if (!canvas || !ctx || !stage) return;
   const box = stage.getBoundingClientRect();
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
   width = Math.max(1, Math.floor(box.width));
   height = Math.max(1, Math.floor(box.height));
+  const cap = mobileDots.matches ? 1 : 2;
+  dpr = Math.min(window.devicePixelRatio || 1, cap);
+  if (width * height * dpr * dpr > MAX_CANVAS_PIXELS) {
+    dpr = Math.max(1, Math.sqrt(MAX_CANVAS_PIXELS / (width * height)));
+  }
   canvas.width = Math.floor(width * dpr);
   canvas.height = Math.floor(height * dpr);
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cacheOrigin();
   readBounds();
 }
 
@@ -216,16 +234,23 @@ function clipDotField() {
   ctx.clip();
 }
 
+function revealBoot() {
+  if (!boot || boot.classList.contains("is-done")) return;
+  boot.classList.add("is-done");
+  boot.setAttribute("aria-busy", "false");
+  window.setTimeout(() => boot.remove(), 320);
+}
+
 function draw(time) {
+  if (!ctx) return;
   const t = reduceMotion ? 0 : time * 0.00006;
   ctx.clearRect(0, 0, width, height);
-  readBounds();
   ctx.save();
   clipDotField();
 
   const compact = mobileDots.matches;
   const gap = compact
-    ? Math.max(8, Math.min(10, Math.round(width / 42)))
+    ? Math.max(10, Math.min(13, Math.round(width / 36)))
     : Math.max(12, Math.min(16, Math.round(Math.min(width, height) / 90)));
   const mistGap = gap * 1.35;
   const sizeScale = compact ? 0.72 : 1;
@@ -236,6 +261,7 @@ function draw(time) {
 
   ctx.fillStyle = "#f3f5f3";
 
+  if (!compact) {
   for (let row = 0, y = frame.y; y < frame.y + frame.h; y += mistGap, row += 1) {
     const stagger = row % 2 === 0 ? 0 : mistGap * 0.5;
     for (let x = frame.x + stagger; x < frame.x + frame.w; x += mistGap) {
@@ -250,6 +276,7 @@ function draw(time) {
       ctx.arc(moved.x, moved.y, (0.85 + grain * 0.45) * sizeScale, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
   }
 
   for (let row = 0, y = frame.y; y < frame.y + frame.h; y += gap, row += 1) {
@@ -277,19 +304,35 @@ function draw(time) {
 
   ctx.globalAlpha = 1;
   ctx.restore();
+  revealBoot();
 }
 
+let rafId = 0;
+let canvasLive = true;
+let pageVisible = typeof document === "undefined" ? true : document.visibilityState !== "hidden";
+
 function tick(now) {
-  pointer.x += (pointer.tx - pointer.x) * 0.1;
-  pointer.y += (pointer.ty - pointer.y) * 0.1;
+  rafId = 0;
+  if (!canvasLive || !pageVisible) return;
   draw(now);
-  if (!reduceMotion) requestAnimationFrame(tick);
+  if (!reduceMotion) rafId = requestAnimationFrame(tick);
+}
+
+function startLoop() {
+  if (reduceMotion || rafId || !canvasLive || !pageVisible) return;
+  rafId = requestAnimationFrame(tick);
+}
+
+function stopLoop() {
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = 0;
 }
 
 function onPointer(event) {
-  const origin = canvas.getBoundingClientRect();
-  pointer.tx = (event.clientX - origin.left) / Math.max(width, 1);
-  pointer.ty = (event.clientY - origin.top) / Math.max(height, 1);
+  const w = Math.max(width, 1);
+  const h = Math.max(height, 1);
+  pointer.x = pointer.tx = (event.clientX - originLeft) / w;
+  pointer.y = pointer.ty = (event.clientY - originTop) / h;
   pointer.active = true;
   if (reduceMotion) draw(0);
 }
@@ -299,17 +342,48 @@ function onLeave() {
   if (reduceMotion) draw(0);
 }
 
-resize();
-draw(0);
-if (!reduceMotion) requestAnimationFrame(tick);
+if (ctx) {
+  resize();
+  draw(0);
+  startLoop();
+} else {
+  revealBoot();
+}
 
 window.addEventListener("pointermove", onPointer, { passive: true });
 window.addEventListener("pointerleave", onLeave);
 window.addEventListener("blur", onLeave);
+window.addEventListener(
+  "scroll",
+  () => {
+    cacheOrigin();
+    readBounds();
+  },
+  { passive: true },
+);
 window.addEventListener("resize", () => {
   resize();
   draw(reduceMotion ? 0 : performance.now());
 });
+document.addEventListener("visibilitychange", () => {
+  pageVisible = document.visibilityState !== "hidden";
+  if (pageVisible) startLoop();
+  else stopLoop();
+});
+window.addEventListener("pagehide", stopLoop);
+if (canvas) {
+  canvas.addEventListener("contextlost", (event) => {
+    event.preventDefault();
+    canvasLive = false;
+    stopLoop();
+  });
+  canvas.addEventListener("contextrestored", () => {
+    canvasLive = true;
+    resize();
+    draw(0);
+    startLoop();
+  });
+}
 if (typeof mobileDots.addEventListener === "function") {
   mobileDots.addEventListener("change", () => {
     resize();
@@ -317,7 +391,7 @@ if (typeof mobileDots.addEventListener === "function") {
   });
 }
 
-if (typeof ResizeObserver !== "undefined") {
+if (typeof ResizeObserver !== "undefined" && stage) {
   new ResizeObserver(() => {
     resize();
     draw(reduceMotion ? 0 : performance.now());

@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Inter:wght@400&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./style.css?v=111" />
+    <link rel="stylesheet" href="./style.css?v=114" />
     <link rel="stylesheet" href="./navigation.css?v=2" />
   </head>
   <body>
@@ -72,6 +72,10 @@
         </div>
 
         <canvas class="dots" aria-hidden="true"></canvas>
+        <div class="boot-overlay" data-boot aria-busy="true">
+          <div class="boot-grid" aria-hidden="true"></div>
+          <span class="boot-spinner" role="status" aria-label="Loading"></span>
+        </div>
 
         <header class="chrome">
           <a class="brand" href="./" aria-label="Playground home">
@@ -1091,6 +1095,6 @@
     </div>
 
     <script src="./navigation.js?v=4"></script>
-    <script type="module" src="./main.js?v=72"></script>
+    <script type="module" src="./main.js?v=74"></script>
   </body>
 </html>
