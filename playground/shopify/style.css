@@ -2639,6 +2639,7 @@ body.is-print-open {
   .hero-human,
   .stage.is-prints .hero-human {
     position: relative;
+    top: 48px;
     display: flex;
     width: 42px;
     align-items: flex-end;
