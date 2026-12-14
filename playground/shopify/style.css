@@ -2363,10 +2363,20 @@ body.is-print-open {
     gap: 22px;
   }
 
+  html,
+  body {
+    background: #acb0b7;
+    color-scheme: light;
+  }
+
   html:has(body.is-print-open),
   body.is-print-open {
     background: #f3f3ef;
     color-scheme: light;
+  }
+
+  .stage {
+    background-image: linear-gradient(180deg, #acb0b7 0%, #acb0b7 12%, #365d69 100%);
   }
 
   .print-detail,
@@ -2591,7 +2601,7 @@ body.is-print-open {
 
 @media (max-width: 720px) {
   .stage {
-    padding: 16px 16px 96px;
+    padding: max(16px, env(safe-area-inset-top, 0px)) 16px 96px;
   }
 
   .chrome {
@@ -2947,7 +2957,7 @@ body.is-cart-open {
 
 @media (max-width: 430px) {
   .stage {
-    padding: 12px 12px 96px;
+    padding: max(12px, env(safe-area-inset-top, 0px)) 12px 96px;
   }
 
   .brand span {

@@ -2,8 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#365d69" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#acb0b7" />
     <title>Playground_.</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,8 +11,20 @@
       href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Inter:wght@400&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./style.css?v=122" />
+    <link rel="stylesheet" href="./style.css?v=126" />
     <link rel="stylesheet" href="./navigation.css?v=2" />
+    <style>
+      @media (max-width: 760px) {
+        html,
+        body {
+          background: #acb0b7;
+          color-scheme: light;
+        }
+        .stage {
+          background-image: linear-gradient(180deg, #acb0b7 0%, #acb0b7 12%, #365d69 100%);
+        }
+      }
+    </style>
   </head>
   <body>
     <svg class="svg-filters" aria-hidden="true">
@@ -1096,6 +1108,6 @@
     </div>
 
     <script src="./navigation.js?v=4"></script>
-    <script type="module" src="./main.js?v=76"></script>
+    <script type="module" src="./main.js?v=78"></script>
   </body>
 </html>

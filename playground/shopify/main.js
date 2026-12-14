@@ -16,20 +16,25 @@ const ctx = canvas?.getContext("2d", { alpha: true, desynchronized: true }) ?? n
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mobileDots = window.matchMedia("(max-width: 760px)");
 const MAX_CANVAS_PIXELS = 1_400_000;
-const PAGE_CHROME = "#365d69";
+const PAGE_CHROME_MOBILE = "#acb0b7";
+const PAGE_CHROME_DESKTOP = "#365d69";
 const PRINT_CHROME = "#f3f3ef";
 
 function setSurfaceChrome(open) {
   document.body.classList.toggle("is-print-open", open);
+  const mobileChrome = window.matchMedia("(max-width: 760px)").matches;
+  const color = open && mobileChrome ? PRINT_CHROME : mobileChrome ? PAGE_CHROME_MOBILE : PAGE_CHROME_DESKTOP;
   let meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) {
     meta = document.createElement("meta");
     meta.setAttribute("name", "theme-color");
     document.head.appendChild(meta);
   }
-  const mobileChrome = window.matchMedia("(max-width: 760px)").matches;
-  meta.setAttribute("content", open && mobileChrome ? PRINT_CHROME : PAGE_CHROME);
+  meta.setAttribute("content", color);
 }
+
+setSurfaceChrome(false);
+
 const DOT_PAD = 16;
 const DOT_RADIUS = 12;
 
