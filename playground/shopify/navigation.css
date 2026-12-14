@@ -122,7 +122,11 @@
 .fab-hub img,
 .nav-add img {
   display: block;
-  max-width: none;
+  width: 24px;
+  height: 24px;
+  max-width: 24px;
+  max-height: 24px;
+  flex-shrink: 0;
 }
 
 .fab-image {
@@ -170,14 +174,20 @@
 .fab-hub {
   display: flex;
   align-items: center;
+  justify-content: center;
   width: 56px;
   height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  max-width: 56px;
+  max-height: 56px;
   box-sizing: border-box;
   margin: 0;
   padding: 16px;
   border: 0;
   border-radius: 46px;
   background: #313131;
+  overflow: hidden;
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;

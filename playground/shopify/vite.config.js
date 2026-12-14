@@ -20,6 +20,10 @@ const extraStatic = [
   "component-tab.css",
   "settings-list.js",
   "settings-list.css",
+  "favicon.ico",
+  "favicon.png",
+  "favicon-32.png",
+  "apple-touch-icon.png",
 ];
 
 function copyPlaygroundStatic() {

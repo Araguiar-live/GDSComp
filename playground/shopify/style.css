@@ -1446,14 +1446,19 @@ body.is-print-open {
 }
 
 .ui-card {
+  --card-pad: 12px;
+  --card-foot-h: 44px;
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
+  justify-content: flex-start;
   gap: 20px;
   width: 100%;
   min-width: 0;
   min-height: 375px;
-  padding: 12px;
+  padding: var(--card-pad);
+  padding-bottom: calc(var(--card-pad) + var(--card-foot-h) + 20px);
   overflow: hidden;
   isolation: isolate;
   border: 0;
@@ -1530,15 +1535,36 @@ body.is-print-open {
   height: calc(var(--fit-h) * 1px * var(--fit-scale));
 }
 
+.ui-card > .ui-card-preview,
+.ui-card > .ui-fit {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+}
+
+.ui-card > .ui-fit {
+  min-height: calc(var(--fit-h) * 1px * var(--fit-scale));
+}
+
+.ui-card > .carousel-preview {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-inline: auto;
+  align-self: center;
+}
+
 .ui-fit iframe,
 .ui-fit-inner {
   position: absolute;
-  top: 0;
+  top: 50%;
   left: 50%;
   width: calc(var(--fit-w) * 1px);
   height: calc(var(--fit-h) * 1px);
-  transform: translateX(-50%) scale(var(--fit-scale));
-  transform-origin: top center;
+  transform: translate(-50%, -50%) scale(var(--fit-scale));
+  transform-origin: center center;
 }
 
 .ui-card-preview-folders {
@@ -1572,10 +1598,16 @@ body.is-print-open {
 }
 
 .ui-card-foot {
+  position: absolute;
+  left: var(--card-pad);
+  right: var(--card-pad);
+  bottom: var(--card-pad);
+  z-index: 2;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  width: 100%;
+  width: auto;
+  margin: 0;
   flex-shrink: 0;
 }
 
@@ -1625,6 +1657,7 @@ body.is-print-open {
 .ui-card-preview-nav {
   --fit-w: 539;
   --fit-h: 367;
+  min-height: calc(var(--fit-h) * 1px * var(--fit-scale));
 }
 
 .ui-card-frame iframe {
@@ -1636,9 +1669,13 @@ body.is-print-open {
   background: transparent;
 }
 
-.ui-card-frame .ui-card-head,
-.ui-card-frame .ui-card-foot {
+.ui-card-frame .ui-card-head {
   position: relative;
+  z-index: 2;
+}
+
+.ui-card-frame .ui-card-foot {
+  position: absolute;
   z-index: 2;
 }
 
@@ -1662,8 +1699,7 @@ body.is-print-open {
   --fit-w: 468;
   --fit-h: 245;
   align-self: stretch;
-  border-radius: 12px;
-  background: #fff;
+  background: transparent;
 }
 
 .accordion-preview-inner {
@@ -1672,6 +1708,8 @@ body.is-print-open {
   gap: 6.5px;
   padding: 8px;
   box-sizing: border-box;
+  border-radius: 12px;
+  background: #fff;
 }
 
 .accordion-list {
@@ -1848,10 +1886,12 @@ body.is-print-open {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 47.586px;
   width: min(374px, 100%);
   max-width: 100%;
   min-width: 0;
+  justify-self: center;
 }
 
 .stack-preview {
@@ -2313,7 +2353,7 @@ body.is-print-open {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 900px) and (min-width: 761px) {
   .hero-human,
   .stage.is-prints .hero-human {
     display: none;
@@ -2361,6 +2401,51 @@ body.is-print-open {
 
   .ui-col {
     gap: 22px;
+  }
+
+  .hero-band {
+    position: relative;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .hero {
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .hero-human,
+  .stage.is-prints .hero-human {
+    position: relative;
+    top: 48px;
+    display: flex;
+    width: 42px;
+    align-items: flex-end;
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
+  .hero-human-figure {
+    width: 42px;
+    height: 65px;
+    margin-bottom: -16px;
+  }
+
+  .hero-human-figure svg {
+    width: 42px;
+    height: 65px;
+  }
+
+  .hero-human p {
+    position: absolute;
+    right: 0;
+    top: 49px;
+    width: max-content;
+    font-size: 11px;
+    line-height: 1.1;
+    text-align: right;
   }
 
   html,
@@ -2982,6 +3067,7 @@ body.is-cart-open {
   .ui-card {
     min-height: 0;
     gap: 16px;
+    padding-bottom: calc(var(--card-pad) + var(--card-foot-h) + 16px);
   }
 
   .accordion-preview {
