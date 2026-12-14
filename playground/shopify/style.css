@@ -2354,6 +2354,10 @@ body.is-print-open {
 }
 
 @media (max-width: 900px) and (min-width: 761px) {
+  .ui-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .hero-human,
   .stage.is-prints .hero-human {
     display: none;
