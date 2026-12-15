@@ -490,10 +490,10 @@ function initPill() {
   const heroSub = document.querySelector("[data-hero-sub]");
   const LIGHT_SURFACES = ".ui-card, .print-card, .print-mockup, .print-detail-sheet, .component-detail-sheet, .cart-drawer-panel";
   const footer = document.querySelector(".site-footer");
-  const FOOTER_GAP = 12;
   const PILL_H = 62;
   const PILL_REST = 16;
-  let lastLift = -1;
+  const HIDE_GAP = 20;
+  const SHOW_GAP = 36;
   let contrastFrame = 0;
 
   const parseRgb = (value) => {
@@ -520,26 +520,29 @@ function initPill() {
     return 0.28;
   };
 
-  const syncFooterDock = () => {
+  const syncFooterAway = () => {
     if (!footer || getComputedStyle(pill).position !== "fixed") {
-      if (lastLift !== 0) {
-        lastLift = 0;
-        pill.style.setProperty("--pill-footer-bottom", "0px");
-      }
+      pill.classList.remove("is-footer-away");
+      pill.style.removeProperty("--pill-footer-bottom");
       return;
     }
-    const viewH = window.innerHeight;
+    pill.style.removeProperty("--pill-footer-bottom");
+    const restTop = window.innerHeight - PILL_REST - PILL_H;
     const footerTop = footer.getBoundingClientRect().top;
-    const restTop = viewH - PILL_REST - PILL_H;
-    const lift = footerTop < restTop + FOOTER_GAP
-      ? Math.max(0, viewH - footerTop + FOOTER_GAP)
-      : 0;
-    if (Math.abs(lift - lastLift) < 2) return;
-    lastLift = lift;
-    pill.style.setProperty("--pill-footer-bottom", `${lift}px`);
+    const hidden = pill.classList.contains("is-footer-away");
+    if (!hidden && footerTop <= restTop + HIDE_GAP) {
+      pill.classList.add("is-footer-away");
+      pill.setAttribute("aria-hidden", "true");
+      pill.tabIndex = -1;
+    } else if (hidden && footerTop > restTop + SHOW_GAP) {
+      pill.classList.remove("is-footer-away");
+      pill.removeAttribute("aria-hidden");
+      pill.tabIndex = 0;
+    }
   };
 
   const syncContrast = () => {
+    if (pill.classList.contains("is-footer-away")) return;
     const box = pill.getBoundingClientRect();
     if (box.width < 8 || box.height < 8) return;
     const y = box.top + box.height * 0.55;
@@ -554,7 +557,7 @@ function initPill() {
     if (contrastFrame) return;
     contrastFrame = requestAnimationFrame(() => {
       contrastFrame = 0;
-      syncFooterDock();
+      syncFooterAway();
       syncContrast();
       if (!document.body.classList.contains("is-print-open")) {
         setSurfaceChrome(false);
