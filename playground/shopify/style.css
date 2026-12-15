@@ -2323,6 +2323,12 @@ body.is-print-open {
     color-scheme: light;
   }
 
+  html:has(body.is-footer-chrome),
+  body.is-footer-chrome {
+    background: #f7f6f2;
+    color-scheme: light;
+  }
+
   .stage {
     background-image: linear-gradient(180deg, #acb0b7 0%, #acb0b7 12%, #365d69 100%);
   }
@@ -2563,7 +2569,7 @@ body.is-print-open {
   }
 
   .site-footer {
-    padding: 28px 20px 36px;
+    padding: 28px 20px calc(24px + 62px + max(16px, env(safe-area-inset-bottom, 0px)));
   }
 
   .footer-content {

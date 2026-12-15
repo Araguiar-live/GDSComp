@@ -19,18 +19,38 @@ const MAX_CANVAS_PIXELS = 1_400_000;
 const PAGE_CHROME_MOBILE = "#acb0b7";
 const PAGE_CHROME_DESKTOP = "#365d69";
 const PRINT_CHROME = "#f3f3ef";
+const FOOTER_CHROME = "#f7f6f2";
 
-function setSurfaceChrome(open) {
-  document.body.classList.toggle("is-print-open", open);
+function footerCoversViewportBottom() {
+  const footer = document.querySelector(".site-footer");
+  if (!footer) return false;
+  const box = footer.getBoundingClientRect();
+  const viewH = window.innerHeight;
+  return box.top < viewH - 24 && box.bottom >= viewH - 8;
+}
+
+function setSurfaceChrome(open = document.body.classList.contains("is-print-open")) {
   const mobileChrome = window.matchMedia("(max-width: 760px)").matches;
-  const color = open && mobileChrome ? PRINT_CHROME : mobileChrome ? PAGE_CHROME_MOBILE : PAGE_CHROME_DESKTOP;
+  const atFooter = !open && mobileChrome && footerCoversViewportBottom();
+  document.body.classList.toggle("is-print-open", open);
+  document.body.classList.toggle("is-footer-chrome", atFooter);
+  const color = open && mobileChrome
+    ? PRINT_CHROME
+    : atFooter
+      ? FOOTER_CHROME
+      : mobileChrome
+        ? PAGE_CHROME_MOBILE
+        : PAGE_CHROME_DESKTOP;
   let meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) {
     meta = document.createElement("meta");
     meta.setAttribute("name", "theme-color");
     document.head.appendChild(meta);
   }
-  meta.setAttribute("content", color);
+  if (meta.getAttribute("content") !== color) {
+    meta.setAttribute("content", color);
+    meta.parentNode?.appendChild(meta);
+  }
 }
 
 setSurfaceChrome(false);
@@ -468,9 +488,12 @@ function initPill() {
   const printsGallery = document.querySelector("[data-prints-gallery]");
   const heroTitle = document.querySelector("[data-hero-title]");
   const heroSub = document.querySelector("[data-hero-sub]");
-  const LIGHT_SURFACES = ".ui-card, .print-card, .print-mockup, .site-footer, .print-detail-sheet, .component-detail-sheet, .cart-drawer-panel";
+  const LIGHT_SURFACES = ".ui-card, .print-card, .print-mockup, .print-detail-sheet, .component-detail-sheet, .cart-drawer-panel";
   const footer = document.querySelector(".site-footer");
-  const FOOTER_GAP = 8;
+  const FOOTER_GAP = 12;
+  const PILL_H = 62;
+  const PILL_REST = 16;
+  let lastLift = -1;
   let contrastFrame = 0;
 
   const parseRgb = (value) => {
@@ -498,13 +521,21 @@ function initPill() {
   };
 
   const syncFooterDock = () => {
-    if (getComputedStyle(pill).position !== "fixed") {
-      pill.style.setProperty("--pill-footer-bottom", "0px");
+    if (!footer || getComputedStyle(pill).position !== "fixed") {
+      if (lastLift !== 0) {
+        lastLift = 0;
+        pill.style.setProperty("--pill-footer-bottom", "0px");
+      }
       return;
     }
-    const viewport = window.visualViewport?.height ?? window.innerHeight;
-    const footerTop = footer?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
-    const lift = Math.max(0, viewport - footerTop + FOOTER_GAP);
+    const viewH = window.innerHeight;
+    const footerTop = footer.getBoundingClientRect().top;
+    const restTop = viewH - PILL_REST - PILL_H;
+    const lift = footerTop < restTop + FOOTER_GAP
+      ? Math.max(0, viewH - footerTop + FOOTER_GAP)
+      : 0;
+    if (Math.abs(lift - lastLift) < 2) return;
+    lastLift = lift;
     pill.style.setProperty("--pill-footer-bottom", `${lift}px`);
   };
 
@@ -525,6 +556,9 @@ function initPill() {
       contrastFrame = 0;
       syncFooterDock();
       syncContrast();
+      if (!document.body.classList.contains("is-print-open")) {
+        setSurfaceChrome(false);
+      }
     });
   };
 
@@ -630,8 +664,6 @@ function initPill() {
 
   window.addEventListener("scroll", scheduleContrast, { passive: true });
   window.addEventListener("resize", scheduleContrast);
-  window.visualViewport?.addEventListener("scroll", scheduleContrast, { passive: true });
-  window.visualViewport?.addEventListener("resize", scheduleContrast);
   document.addEventListener("scroll", scheduleContrast, { capture: true, passive: true });
 
   paint();
