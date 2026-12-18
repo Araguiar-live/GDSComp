@@ -273,11 +273,12 @@
         width: max-content;
         max-width: 520px;
         height: auto;
-        padding: 6px 10px 7px;
-        border: 1px solid rgba(156, 196, 255, 0.82);
-        border-radius: 3px;
-        background: rgba(10, 16, 22, 0.42);
+        padding: 0;
+        border: 0;
+        background: transparent;
         color: #fff;
+        user-select: none;
+        -webkit-user-select: none;
         font-family: "Azeret Mono", ui-monospace, monospace;
         font-size: 24px;
         font-weight: 400;
@@ -924,16 +925,10 @@
         if (headline && headline.innerText.trim()) {
           const box = place(headline.getBoundingClientRect());
           const style = getComputedStyle(headline);
-          loupeCtx.fillStyle = "rgba(10, 16, 22, 0.42)";
-          loupeCtx.strokeStyle = "rgba(156, 196, 255, 0.82)";
-          loupeCtx.lineWidth = zoom;
-          roundBox(loupeCtx, box.x, box.y, box.w, box.h, 3 * zoom);
-          loupeCtx.fill();
-          loupeCtx.stroke();
           loupeCtx.fillStyle = "#fff";
           loupeCtx.font = `${parseFloat(style.fontSize) * zoom}px ${style.fontFamily}`;
           loupeCtx.textBaseline = "middle";
-          loupeCtx.fillText(headline.innerText.replace(/\n/g, ""), box.x + 10 * zoom, box.y + box.h / 2);
+          loupeCtx.fillText(headline.innerText.replace(/\n/g, ""), box.x, box.y + box.h / 2);
         }
         loupeCtx.restore();
       }
