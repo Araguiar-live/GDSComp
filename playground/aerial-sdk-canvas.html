@@ -294,9 +294,10 @@
 
       .loupe-btn {
         position: absolute;
-        left: 716px;
-        top: 841px;
-        z-index: 5;
+        left: 50%;
+        top: auto;
+        bottom: 28px;
+        z-index: 6;
         width: 80.765px;
         height: 88.12px;
         padding: 16px;
@@ -307,6 +308,7 @@
         align-items: center;
         justify-content: center;
         cursor: pointer;
+        transform: translateX(-50%);
         transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
       }
       .loupe-btn img {
@@ -316,12 +318,12 @@
       }
       .loupe-btn:hover {
         background: #fff;
-        transform: translate3d(0, -3px, 0) scale(1.04);
+        transform: translateX(-50%) translate3d(0, -3px, 0) scale(1.04);
         box-shadow: 0 12px 24px rgba(0, 0, 0, 0.32);
       }
       .loupe-btn:active {
         background: #eceae4;
-        transform: translate3d(0, 0, 0) scale(0.98);
+        transform: translateX(-50%) scale(0.98);
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
       }
       .loupe-btn:focus-visible {
@@ -688,13 +690,10 @@
         const world = board.querySelector(".world");
         const stageHeadline = stage.querySelector(":scope > .headline");
         if (stageHeadline && world) world.append(stageHeadline);
-        if (phone) {
-          if (loupeBtn.parentElement !== stage) stage.append(loupeBtn);
-          loupeBtn.style.left = "";
-          loupeBtn.style.top = "";
-          return;
-        }
-        if (loupeBtn.parentElement !== board) board.append(loupeBtn);
+        if (loupeBtn.parentElement !== stage) stage.append(loupeBtn);
+        loupeBtn.style.left = "";
+        loupeBtn.style.top = "";
+        if (phone) return;
         const headline = board.querySelector(".headline");
         if (headline) {
           headline.style.left = "";
@@ -705,8 +704,6 @@
           headline.style.whiteSpace = "";
           headline.style.fontSize = "";
         }
-        loupeBtn.style.left = "";
-        loupeBtn.style.top = "";
       }
 
       function pinPhoneChrome(rect) {
