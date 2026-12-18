@@ -199,6 +199,8 @@ export function StartCover({
   const [stage, setStage] = useState<CoverStage>(asStage(startStage));
   const [employeeDraft, setEmployeeDraft] = useState(String(answers.employees));
   const [employeeError, setEmployeeError] = useState<string | null>(null);
+  const stepPanel = useRef<HTMLElement>(null);
+  const skipStepScroll = useRef(true);
   useEffect(() => {
     setStage(asStage(startStage));
   }, [startStage]);
@@ -207,6 +209,13 @@ export function StartCover({
     setEmployeeError(null);
   }, [answers.employees, startStage]);
   const step = asStage(stage);
+  useEffect(() => {
+    if (skipStepScroll.current) {
+      skipStepScroll.current = false;
+      return;
+    }
+    stepPanel.current?.scrollIntoView({ block: "start", behavior: "auto" });
+  }, [step]);
   const sections = [
     {
       title: "What does the bakery do?",
@@ -264,8 +273,8 @@ export function StartCover({
   return (
     <div className="flex flex-col items-center">
         {fromSummary ? null : (
-        <>
-        <section className="relative w-full overflow-hidden bg-[#d9f4ec] sm:px-10 sm:py-16 lg:px-[84px] lg:py-16">
+        <div className="flex w-full flex-col sm:h-[calc(100svh-52px)] [@media(max-height:900px)]:h-auto">
+        <section className="relative w-full shrink-0 overflow-hidden bg-[#d9f4ec] sm:px-10 sm:py-8 lg:px-[84px] lg:py-8 [@media(max-height:900px)]:py-4">
         <div className="relative px-4 pt-4 pb-5 sm:hidden">
           <img src={heroEllipse} alt="" width={237} height={237} className="pointer-events-none absolute -left-16 top-16 max-w-none opacity-70" />
           <div className="relative flex items-center justify-between gap-3">
@@ -286,7 +295,7 @@ export function StartCover({
             </div>
           </div>
         </div>
-        <div className="relative hidden w-full flex-col gap-10 sm:flex lg:gap-[72px]">
+            <div className="relative hidden w-full flex-col gap-8 sm:flex lg:gap-10">
             <img src={heroEllipse} alt="" width={237} height={237} className="pointer-events-none absolute -left-[89px] top-[145px] max-w-none" />
             <div className="flex w-full flex-wrap items-center justify-between gap-4">
               <Wordmark />
@@ -300,7 +309,7 @@ export function StartCover({
                 <SignInButton onClick={onSignIn} />
               </div>
             </div>
-            <div className="relative flex flex-col items-start gap-10 lg:flex-row lg:items-center lg:justify-between">
+            <div className="relative flex flex-col items-start gap-10 lg:flex-row lg:items-center lg:justify-between [@media(max-height:900px)]:gap-4">
               <div className="relative z-10 flex max-w-[789px] flex-col gap-6">
                 <div className="flex flex-col gap-2">
                   <p className="text-[clamp(1.75rem,3vw,2.25rem)] font-bold leading-none text-black">Feel at ease...</p>
@@ -314,16 +323,16 @@ export function StartCover({
               </div>
               <div className="relative z-0 mx-auto shrink-0 lg:mx-0">
                 <img src={heroSwoosh} alt="" width={903} height={261} className="pointer-events-none absolute top-2 right-[70%] hidden max-w-none lg:block" />
-                <img src={heroRabbit} alt="" width={375} height={347} className="relative z-10 block max-w-full" />
+                <img src={heroRabbit} alt="" width={375} height={347} className="relative z-10 block max-w-full [@media(max-height:900px)]:max-h-44 [@media(max-height:900px)]:w-auto" />
               </div>
             </div>
           </div>
         </section>
 
-      <section className="why-pick relative isolate hidden w-full bg-white px-2 pt-4 pb-6 sm:block sm:px-10 sm:pt-20 sm:pb-10 lg:px-[84px]">
+      <section className="why-pick relative isolate hidden min-h-0 w-full flex-1 flex-col bg-white px-2 pt-4 pb-6 sm:flex sm:px-10 sm:pt-4 sm:pb-4 lg:px-[84px]">
         <CursorDotField />
-        <div className="relative z-10 w-full">
-          <div className="relative w-full overflow-hidden rounded-3xl sm:aspect-[1202/309] sm:min-h-[309px]">
+        <div className="relative z-10 flex min-h-0 w-full flex-1 flex-col">
+          <div className="relative min-h-[300px] w-full flex-1 overflow-hidden rounded-3xl">
             <img
               src={whyDough}
               alt="Hands kneading dough on a floured bench"
@@ -335,16 +344,16 @@ export function StartCover({
                 <img src={whySpark} alt="" width={97} height={59} className="pointer-events-none hidden shrink-0 rotate-[24deg] sm:block" />
               </div>
             </div>
-            <p className="absolute bottom-6 left-6 max-w-[30rem] bg-white/[0.03] text-left font-sans text-[1.4rem] font-bold leading-[1.1] text-black sm:max-w-[35rem] sm:text-[1.87rem]">
+            <p className="absolute bottom-6 left-6 max-w-[30rem] bg-white/[0.03] pb-1 text-left font-sans text-[1.4rem] font-bold leading-[1.1] text-black sm:bottom-8 sm:max-w-[35rem] sm:text-[1.87rem]">
               Small businesses shape the culture and everyday character of our neighbourhoods, and we want to help keep them standing.
             </p>
           </div>
         </div>
       </section>
-        </>
+        </div>
         )}
 
-      <section className="relative isolate flex w-full flex-col items-center gap-4 overflow-hidden rounded-b-[32px] bg-white px-2 pt-6 pb-8 shadow-[0_18px_50px_rgba(0,7,41,0.07)] sm:gap-9 sm:px-10 sm:pt-10 sm:pb-16 lg:px-[84px]">
+      <section ref={stepPanel} className="relative isolate flex w-full scroll-mt-6 flex-col items-center gap-4 overflow-hidden rounded-b-[32px] bg-white px-2 pt-6 pb-8 shadow-[0_18px_50px_rgba(0,7,41,0.07)] sm:scroll-mb-20 sm:gap-9 sm:px-10 sm:pt-10 sm:pb-16 lg:px-[84px]">
         <CursorDotField />
         <div className="relative z-10 flex w-full items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[#625f73]">
