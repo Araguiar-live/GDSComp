@@ -20,9 +20,7 @@ function asStage(value: number | undefined): CoverStage {
 }
 
 function sectionEnd(question: number) {
-  if (question <= 1) return 1;
-  if (question >= 4) return 7;
-  return question;
+  return asStage(question);
 }
 
 function CursorDotField() {
@@ -265,6 +263,8 @@ export function StartCover({
   }
   return (
     <div className="flex flex-col items-center">
+        {fromSummary ? null : (
+        <>
         <section className="relative w-full overflow-hidden bg-[#d9f4ec] sm:px-10 sm:py-16 lg:px-[84px] lg:py-16">
         <div className="relative px-4 pt-4 pb-5 sm:hidden">
           <img src={heroEllipse} alt="" width={237} height={237} className="pointer-events-none absolute -left-16 top-16 max-w-none opacity-70" />
@@ -335,12 +335,14 @@ export function StartCover({
                 <img src={whySpark} alt="" width={97} height={59} className="pointer-events-none hidden shrink-0 rotate-[24deg] sm:block" />
               </div>
             </div>
-            <p className="absolute bottom-6 left-6 max-w-sm bg-white/[0.03] text-left font-sans text-lg font-bold leading-[1.1] text-black sm:max-w-md sm:text-[1.495rem]">
+            <p className="absolute bottom-6 left-6 max-w-[30rem] bg-white/[0.03] text-left font-sans text-[1.4rem] font-bold leading-[1.1] text-black sm:max-w-[35rem] sm:text-[1.87rem]">
               Small businesses shape the culture and everyday character of our neighbourhoods, and we want to help keep them standing.
             </p>
           </div>
         </div>
       </section>
+        </>
+        )}
 
       <section className="relative isolate flex w-full flex-col items-center gap-4 overflow-hidden rounded-b-[32px] bg-white px-2 pt-6 pb-8 shadow-[0_18px_50px_rgba(0,7,41,0.07)] sm:gap-9 sm:px-10 sm:pt-10 sm:pb-16 lg:px-[84px]">
         <CursorDotField />

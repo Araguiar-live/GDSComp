@@ -259,9 +259,9 @@ export function SummaryScreen({
   ];
   const businessRows = [
     { label: "Trading since", value: answers.tradingSince, onEdit: () => onEdit(4) },
-    { label: "Turnover", value: `${formatTurnover(answers.turnover)} a year`, onEdit: () => onEdit(4) },
-    { label: "Employees", value: String(answers.employees), onEdit: () => onEdit(4) },
-    { label: "Previous claims", value: answers.claims, onEdit: () => onEdit(4) },
+    { label: "Turnover", value: `${formatTurnover(answers.turnover)} a year`, onEdit: () => onEdit(5) },
+    { label: "Employees", value: String(answers.employees), onEdit: () => onEdit(6) },
+    { label: "Previous claims", value: answers.claims, onEdit: () => onEdit(7) },
   ];
 
   return (
