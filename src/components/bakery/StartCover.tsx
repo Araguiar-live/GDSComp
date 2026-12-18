@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type InputHTMLAttributes } from "react";
 import ellipseCard from "@/assets/bakery/ellipse-card.svg";
 import heroEllipse from "@/assets/bakery/hero-ellipse.svg";
 import heroRabbit from "@/assets/bakery/hero-rabbit.svg";
-import heroStroke from "@/assets/bakery/hero-stroke.svg";
 import heroSwoosh from "@/assets/bakery/hero-swoosh.svg";
 import sparkCard from "@/assets/bakery/spark-card.svg";
 import strokeCardA from "@/assets/bakery/stroke-card-a.svg";
@@ -247,6 +246,7 @@ export function StartCover({
   const sectionStart = fromSummary ? asStage(startStage) : 0;
   const sectionFinish = fromSummary ? sectionEnd(startStage) : 7;
   function confirm() {
+    if (step === 2 && answers.postcode !== FIXTURE.postcode) return;
     if (step === 6) {
       const parsed = validateEmployeeCount(employeeDraft);
       if (!parsed.ok) {
@@ -288,7 +288,6 @@ export function StartCover({
         </div>
         <div className="relative hidden w-full flex-col gap-10 sm:flex lg:gap-[72px]">
             <img src={heroEllipse} alt="" width={237} height={237} className="pointer-events-none absolute -left-[89px] top-[145px] max-w-none" />
-            <img src={heroStroke} alt="" width={472} height={185} className="pointer-events-none absolute bottom-10 left-8 hidden md:block" />
             <div className="flex w-full flex-wrap items-center justify-between gap-4">
               <Wordmark />
               <div className="flex flex-wrap items-center gap-2">
@@ -309,7 +308,7 @@ export function StartCover({
                     Bakery cover, without the broker runaround.
                   </h1>
                 </div>
-                <p className="max-w-[783px] text-lg font-medium leading-snug text-[#000729] sm:text-2xl sm:leading-none">
+                <p className="max-w-[783px] text-lg font-medium leading-snug text-[#000729] sm:text-2xl sm:leading-[1.15]">
                   We explain what your cover does in plain English, help you choose useful limits, and keep dense legalese out of the way.
                 </p>
               </div>
@@ -321,24 +320,24 @@ export function StartCover({
           </div>
         </section>
 
-      <section className="why-pick relative isolate w-full bg-white px-2 pt-4 pb-6 sm:px-10 sm:pt-20 sm:pb-10 lg:px-[84px]">
+      <section className="why-pick relative isolate hidden w-full bg-white px-2 pt-4 pb-6 sm:block sm:px-10 sm:pt-20 sm:pb-10 lg:px-[84px]">
         <CursorDotField />
-        <div className="relative z-10 w-full overflow-hidden rounded-3xl sm:aspect-[1202/442] sm:min-h-[442px]">
-          <img
-            src={whyDough}
-            alt="Hands kneading dough on a floured bench"
-            className="pointer-events-none absolute inset-0 h-full w-full max-w-none object-cover object-[center_42%]"
-          />
-          <div className="relative m-3 sm:absolute sm:top-6 sm:left-6 sm:m-0 sm:w-[min(736px,calc(100%-3rem))]">
-            <div className="relative flex w-full flex-col gap-4 rounded-[20px] bg-white/30 p-4 shadow-[0_4px_4px_rgba(0,0,0,0.05)] backdrop-blur-[12px] sm:gap-16 sm:p-6">
-              <img src={whySpark} alt="" width={97} height={59} className="pointer-events-none absolute top-[72px] right-6 hidden rotate-[24deg] sm:block" />
-              <h2 className="text-[clamp(1.75rem,3vw,2.875rem)] font-semibold leading-[1.1] text-black sm:whitespace-nowrap">Why Pick Ease & Co.</h2>
-              <p className="max-w-[34rem] text-base font-medium leading-snug text-black sm:text-2xl sm:leading-[1.1]">
-                In a <strong className="text-[1.25em] font-semibold">£5.74B </strong>
-                UK bakery market <strong className="text-[1.25em] font-semibold">13M+</strong> loaves/packs sold daily,{" "}
-                <strong className="text-[1.25em] font-semibold">40%</strong> of businesses say confusing cover holds them back, and two-thirds of SMEs wouldn&apos;t last past 3 months if critical gear failed.
-              </p>
+        <div className="relative z-10 w-full">
+          <div className="relative w-full overflow-hidden rounded-3xl sm:aspect-[1202/309] sm:min-h-[309px]">
+            <img
+              src={whyDough}
+              alt="Hands kneading dough on a floured bench"
+              className="pointer-events-none absolute inset-0 h-full w-full max-w-none object-cover object-[center_42%]"
+            />
+            <div className="relative m-3 sm:absolute sm:top-6 sm:left-6 sm:m-0">
+              <div className="relative flex items-center gap-3 rounded-[20px] bg-white/30 px-5 py-4 font-sans shadow-[0_4px_4px_rgba(0,0,0,0.05)] backdrop-blur-[12px] sm:px-6 sm:py-5">
+                <h2 className="text-2xl font-semibold leading-tight text-[#010030] sm:text-3xl">Why Pick Ease & Co.</h2>
+                <img src={whySpark} alt="" width={97} height={59} className="pointer-events-none hidden shrink-0 rotate-[24deg] sm:block" />
+              </div>
             </div>
+            <p className="absolute bottom-6 left-6 max-w-sm bg-white/[0.03] text-left font-sans text-lg font-bold leading-[1.1] text-black sm:max-w-md sm:text-[1.495rem]">
+              Small businesses shape the culture and everyday character of our neighbourhoods, and we want to help keep them standing.
+            </p>
           </div>
         </div>
       </section>
@@ -434,12 +433,21 @@ export function StartCover({
                       />
                     </div>
                     <CoverField label="City" value={answers.city} onChange={(event) => onAnswer({ city: event.target.value })} autoComplete="address-level2" />
-                    <CoverField
-                      label="Postcode"
-                      value={answers.postcode}
-                      onChange={(event) => onAnswer({ postcode: event.target.value })}
-                      autoComplete="postal-code"
-                    />
+                    <div>
+                      <CoverField
+                        label="Postcode"
+                        value={answers.postcode}
+                        aria-invalid={answers.postcode !== FIXTURE.postcode || undefined}
+                        aria-describedby={answers.postcode !== FIXTURE.postcode ? "cover-postcode-error" : undefined}
+                        onChange={(event) => onAnswer({ postcode: event.target.value })}
+                        autoComplete="postal-code"
+                      />
+                      {answers.postcode !== FIXTURE.postcode ? (
+                        <p id="cover-postcode-error" className="mt-2 text-sm font-semibold text-[#010030]" role="alert">
+                          Error: This demo keeps the original postcode, BS1 4QA.
+                        </p>
+                      ) : null}
+                    </div>
                   </div>
                 ) : null}
                 {step === 3 ? (

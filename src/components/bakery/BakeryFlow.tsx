@@ -350,7 +350,7 @@ export function BakeryFlow() {
       <button
         type="button"
         onClick={() => setCallOpen(true)}
-        className="fixed right-2 bottom-2 z-40 inline-flex items-center gap-2 rounded-full bg-white py-1.5 pr-4 pl-1.5 text-sm font-semibold text-[#000729] shadow-[0_8px_24px_rgba(0,7,41,0.16)] transition duration-200 ease-out hover:-translate-y-px active:scale-[0.98] sm:right-6 sm:bottom-6"
+        className="fixed right-2 bottom-2 z-40 inline-flex items-center gap-2 rounded-full bg-white py-1.5 pr-4 pl-1.5 text-sm font-semibold text-[#000729] shadow-[0_8px_24px_rgba(0,7,41,0.16)] transition duration-200 ease-out hover:-translate-y-px active:scale-[0.98] sm:right-6 sm:bottom-20"
       >
         <StaffFaces size="sm" /> Book a call
       </button>
