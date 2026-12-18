@@ -4,4 +4,4 @@ services:
     runtime: static
     buildCommand: bun install && bun run build
     # Playground MPA (index.html). Nitro's .output/public has assets only.
-    staticPublishPath: ./build
+    staticPublishPath: ./dist

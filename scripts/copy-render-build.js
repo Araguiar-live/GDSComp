@@ -16,14 +16,15 @@ if (!existsSync(playgroundIndex)) {
   process.exit(1);
 }
 
-const dests = [resolve("build")];
+const publishRoots = [resolve("dist"), resolve("build")];
+const dests = [...publishRoots];
 
 if (existsSync(resolve(".output"))) dests.push(resolve(".output"));
 if (existsSync(resolve(".output/public"))) dests.push(resolve(".output/public"));
 
 for (const dest of dests) {
   mkdirSync(dest, { recursive: true });
-  if (dest === resolve("build")) {
+  if (publishRoots.includes(dest)) {
     rmSync(dest, { recursive: true, force: true });
     mkdirSync(dest, { recursive: true });
   }
