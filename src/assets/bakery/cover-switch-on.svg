@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="24" viewBox="0 0 40 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="quote:switch:0">
+<rect x="0.5" y="0.5" width="39" height="23" rx="11.5" fill="#67706D"/>
+<rect x="0.5" y="0.5" width="39" height="23" rx="11.5" stroke="url(#paint0_linear_0_41)"/>
+<g id="On state">
+<rect width="40" height="24" rx="12" fill="#00B37D"/>
+<circle id="Switch thumb" cx="28" cy="12" r="8" fill="white"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_41" x1="20" y1="0" x2="20" y2="24" gradientUnits="userSpaceOnUse">
+<stop stop-color="#00B37D"/>
+<stop offset="1" stop-color="#004D36"/>
+</linearGradient>
+</defs>
+</svg>
