@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual" />
     <title>Aerial Canvas — SDK View</title>
     <style>
       @font-face {
@@ -23,7 +23,10 @@
 
       html, body {
         margin: 0;
+        width: 100%;
         height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
         background: #102018;
         color: #1c1917;
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
@@ -122,7 +125,7 @@
         flex: 1;
         min-height: 0;
         background: transparent;
-        overflow: hidden;
+        overflow: clip;
         touch-action: none;
         cursor: grab;
       }
@@ -425,11 +428,11 @@
         right: 16px;
         z-index: 6;
         width: min(440px, calc(100% - 32px));
-        padding: 14px;
-        border-radius: 18px;
-        background: #f7f6f2;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
         color: #1c1917;
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+        box-shadow: none;
         opacity: 0;
         transform: translate3d(0, -8px, 0);
         transform-origin: 100% 0;
@@ -442,14 +445,45 @@
         transform: translate3d(0, 0, 0);
         pointer-events: auto;
       }
-      .chat::after {
-        content: "";
-        position: absolute;
-        right: 18px;
-        top: -8px;
-        border-width: 0 8px 8px;
-        border-style: solid;
-        border-color: transparent transparent #f7f6f2;
+      .note-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 14px 16px 16px;
+        box-shadow: 0 10px 28px rgba(20, 24, 32, 0.12);
+      }
+      .note-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .note-title {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: #1d1d1f;
+      }
+      .note-close {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #8e8e93;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .note-close svg { width: 14px; height: 14px; display: block; }
+      .note-close:hover { color: #1d1d1f; }
+      .note-close:focus-visible {
+        outline: 2px solid #1d1d1f;
+        outline-offset: 2px;
       }
       .chat-log {
         display: flex;
@@ -457,55 +491,26 @@
         gap: 8px;
         max-height: 220px;
         overflow: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
       }
       .bubble {
         margin: 0;
         max-width: 100%;
-        padding: 10px 12px;
-        border-radius: 14px;
-        font-family: "Azeret Mono", ui-monospace, monospace;
-        font-size: 13px;
-        line-height: 1.45;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+        font-size: 15px;
+        line-height: 1.4;
+        letter-spacing: -0.01em;
+        color: #1d1d1f;
       }
       .bubble.from-mascot {
-        background: #1e1e1e;
-        color: #f7f6f2;
+        background: transparent;
+        color: #1d1d1f;
         white-space: pre-line;
-      }
-      .bubble.from-you {
-        align-self: flex-end;
-        background: #e7e4dc;
-        color: #1c1917;
-      }
-      .chat-form {
-        display: flex;
-        gap: 8px;
-        margin-top: 10px;
-      }
-      .chat-form input {
-        flex: 1;
-        min-width: 0;
-        height: 36px;
-        padding: 0 12px;
-        border: 0;
-        border-radius: 999px;
-        background: #fff;
-        color: #1c1917;
-        font: 13px/1 "Azeret Mono", ui-monospace, monospace;
-      }
-      .chat-form input:focus-visible {
-        outline: 2px solid #1e1e1e;
-        outline-offset: 1px;
-      }
-      .chat-form button {
-        height: 36px;
-        padding: 0 12px;
-        border: 0;
-        border-radius: 999px;
-        background: #1e1e1e;
-        color: #f7f6f2;
-        font: 13px/1 "Azeret Mono", ui-monospace, monospace;
-        cursor: pointer;
       }
 
       .dock {
@@ -513,9 +518,56 @@
       }
 
       @media (max-width: 640px) {
+        html, body {
+          position: fixed;
+          inset: 0;
+          width: 100%;
+          max-width: 100%;
+          height: 100%;
+          height: 100dvh;
+          overflow: hidden;
+          overscroll-behavior: none;
+          touch-action: none;
+        }
+
         .desktop {
+          position: fixed;
+          inset: 0;
+          width: 100%;
+          max-width: 100%;
+          height: 100%;
           height: 100dvh;
           padding: 12px;
+          padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+          overflow: hidden;
+          overscroll-behavior: none;
+          touch-action: none;
+        }
+
+        .window {
+          width: 100%;
+          max-width: 100%;
+          min-width: 0;
+          overflow: hidden;
+          overscroll-behavior: none;
+        }
+
+        .titlebar {
+          grid-template-columns: auto minmax(0, 1fr) auto;
+          min-width: 0;
+        }
+
+        .title {
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .stage {
+          overflow: clip;
+          overscroll-behavior: none;
+          touch-action: none;
         }
 
         .guide {
@@ -526,12 +578,12 @@
         .loupe-btn {
           left: 50%;
           top: auto;
-          bottom: calc(24px + env(safe-area-inset-bottom));
+          bottom: calc(24px + env(safe-area-inset-bottom, 0px));
           width: 65px;
           height: 71px;
           padding: 12px;
           transform: translateX(-50%);
-          z-index: 6;
+          z-index: 30;
         }
         .loupe-btn img {
           width: 36px;
@@ -547,25 +599,40 @@
         .chat {
           position: fixed;
           top: auto;
-          left: 24px;
-          right: 24px;
-          bottom: calc(112px + env(safe-area-inset-bottom));
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 7;
           width: auto;
-          max-height: min(42vh, 300px);
-          transform: translate3d(0, 16px, 0);
+          max-height: min(460px, 68svh);
+          margin: 0;
+          padding: 18px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+          border: 0;
+          border-radius: 0;
+          background: rgba(228, 230, 235, 0.72);
+          color: #1d1d1f;
+          box-shadow: 0 -12px 36px rgba(20, 24, 32, 0.12);
+          backdrop-filter: blur(24px) saturate(1.25);
+          -webkit-backdrop-filter: blur(24px) saturate(1.25);
+          transform: translate3d(0, 100%, 0);
           transform-origin: 50% 100%;
+          opacity: 1;
+          pointer-events: none;
         }
 
         .chat.is-open {
           transform: translate3d(0, 0, 0);
+          pointer-events: auto;
         }
 
-        .chat::after {
-          display: none;
+        .note-card {
+          border-radius: 18px;
+          padding: 14px 16px 16px;
+          box-shadow: 0 8px 24px rgba(20, 24, 32, 0.06);
         }
 
         .chat-log {
-          max-height: 24vh;
+          max-height: min(240px, 36svh);
         }
       }
 
@@ -643,19 +710,23 @@
         <button class="loupe-btn" id="loupeToggle" type="button" aria-pressed="false" aria-label="Magnifying glass">
           <img src="aerial-assets/loupe.svg" alt="" width="44.171" height="51.528">
         </button>
-        <button class="guide" id="guide" type="button" aria-expanded="false" aria-controls="chat" aria-label="Chat with the mascot">
+        <button class="guide" id="guide" type="button" aria-expanded="false" aria-controls="chat" aria-label="About this study">
           <span class="guide-motion">
             <img class="guide-pixel" src="aerial-assets/mascot-pixel.png" alt="" width="13" height="14">
           </span>
         </button>
-        <div class="chat" id="chat" role="dialog" aria-label="Mascot chat" aria-hidden="true" inert>
-          <div class="chat-log" id="chatLog">
-            <p class="bubble from-mascot"></p>
+        <div class="chat" id="chat" role="dialog" aria-label="Notes" aria-hidden="true" inert>
+          <div class="note-card">
+            <header class="note-head">
+              <p class="note-title">Notes</p>
+              <button class="note-close" type="button" aria-label="Close">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4 4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </button>
+            </header>
+            <div class="chat-log" id="chatLog">
+              <p class="bubble from-mascot"></p>
+            </div>
           </div>
-          <form class="chat-form" id="chatForm">
-            <input id="chatInput" type="text" placeholder="Ask about the loupe" aria-label="Message" autocomplete="off">
-            <button type="submit">Send</button>
-          </form>
         </div>`;
       stage.append(document.getElementById("guide"), document.getElementById("chat"));
 
@@ -688,6 +759,7 @@
         if (loupeBtn.parentElement !== stage) stage.append(loupeBtn);
         loupeBtn.style.left = "";
         loupeBtn.style.top = "";
+        loupeBtn.style.bottom = "";
         if (phone) return;
         const headline = board.querySelector(".headline");
         if (headline) {
@@ -711,7 +783,7 @@
           const guideClear = 84 / fit;
           const maxW = Math.max(140, viewRight - viewLeft - inset - guideClear);
           headline.style.left = `${viewLeft + inset}px`;
-          headline.style.top = `${viewTop + inset + 24 / fit}px`;
+          headline.style.top = `${viewTop + inset + (24 + 30) / fit}px`;
           headline.style.width = "max-content";
           headline.style.maxWidth = `${maxW}px`;
           headline.style.height = "auto";
@@ -755,6 +827,14 @@
         ctx.closePath();
       }
 
+      let laidOut = { w: 0, h: 0 };
+
+      function keyboardInset() {
+        const vv = window.visualViewport;
+        if (!vv) return 0;
+        return Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      }
+
       function layout() {
         placeChrome();
         if (phone !== wasPhone) {
@@ -762,8 +842,11 @@
           panX = 0;
           panY = 0;
           wasPhone = phone;
+          laidOut = { w: 0, h: 0 };
         }
         const rect = stage.getBoundingClientRect();
+        const keyboard = phone ? keyboardInset() : 0;
+        if (keyboard > 80 && laidOut.w && Math.abs(rect.width - laidOut.w) < 1) return;
         if (phone) {
           const pad = 24;
           const topReserve = 64 + pad;
@@ -785,7 +868,32 @@
           baseOx = ox;
           baseOy = oy;
         }
+        laidOut = { w: rect.width, h: rect.height };
+        lockStageScroll();
         renderView();
+        placeLoupeClearOfDrawer();
+      }
+
+      function placeLoupeClearOfDrawer() {
+        if (!phone || !chat.classList.contains("is-open")) return;
+        const stageRect = stage.getBoundingClientRect();
+        const drawerTop = window.innerHeight - chat.offsetHeight;
+        const gap = 12;
+        const clearance = stageRect.bottom - drawerTop + gap;
+        const maxClearance = Math.max(24, stageRect.height - loupeBtn.offsetHeight - 16);
+        loupeBtn.style.bottom = `${Math.min(maxClearance, clearance)}px`;
+      }
+
+      function lockStageScroll() {
+        if (stage.scrollLeft || stage.scrollTop) {
+          stage.scrollLeft = 0;
+          stage.scrollTop = 0;
+        }
+        const frame = stage.closest(".window");
+        if (frame && (frame.scrollLeft || frame.scrollTop)) {
+          frame.scrollLeft = 0;
+          frame.scrollTop = 0;
+        }
       }
 
       function clampView(rect) {
@@ -862,6 +970,31 @@
         const world = board.querySelector(".world");
         if (!show) return;
         const radius = 92;
+        const rim = 11;
+        const pad = 8;
+        const stageRect = stage.getBoundingClientRect();
+        let minX = radius + rim + pad;
+        let maxX = stageRect.width - radius - rim - pad;
+        let minY = radius + rim + pad;
+        let maxY = stageRect.height - radius - rim - pad;
+        if (phone && window.visualViewport) {
+          const visibleBottom = window.visualViewport.height - stageRect.top;
+          maxY = Math.min(maxY, visibleBottom - radius - rim - pad);
+        }
+        if (maxX < minX) {
+          const mid = stageRect.width / 2;
+          minX = mid;
+          maxX = mid;
+        }
+        if (maxY < minY) {
+          const mid = Math.max(radius, stageRect.height / 2);
+          minY = mid;
+          maxY = mid;
+        }
+        x = Math.min(maxX, Math.max(minX, x));
+        y = Math.min(maxY, Math.max(minY, y));
+        lx = (x - ox) / fit;
+        ly = (y - oy) / fit;
         world.style.setProperty("--lx", `${lx}px`);
         world.style.setProperty("--ly", `${ly}px`);
         world.style.setProperty("--lr", `${radius / fit}px`);
@@ -1081,8 +1214,6 @@
       const guide = document.getElementById("guide");
       const chat = document.getElementById("chat");
       const chatLog = document.getElementById("chatLog");
-      const chatForm = document.getElementById("chatForm");
-      const chatInput = document.getElementById("chatInput");
       chatLog.querySelector(".from-mascot").textContent = CHAT_OPENING;
 
       function setChat(open) {
@@ -1090,27 +1221,44 @@
         chat.inert = !open;
         chat.setAttribute("aria-hidden", open ? "false" : "true");
         guide.setAttribute("aria-expanded", open ? "true" : "false");
-        if (open) chatInput.focus();
+        if (open) placeLoupeClearOfDrawer();
+        else loupeBtn.style.bottom = "";
       }
+
+      function syncViewportLock() {
+        if (!phoneQuery.matches) {
+          document.documentElement.style.removeProperty("--kb");
+          return;
+        }
+        if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+        lockStageScroll();
+        const keyboard = keyboardInset();
+        document.documentElement.style.setProperty("--kb", `${Math.round(keyboard)}px`);
+        if (pointer && loupeOn) placeLoupe(pointer.x, pointer.y);
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", syncViewportLock);
+        window.visualViewport.addEventListener("scroll", syncViewportLock);
+      }
+
+      stage.addEventListener("scroll", lockStageScroll);
+      document.querySelector(".window").addEventListener("scroll", lockStageScroll);
+
+      document.addEventListener("touchmove", (event) => {
+        if (!phoneQuery.matches) return;
+        if (event.target.closest && event.target.closest(".chat-log, .chat-form")) return;
+        event.preventDefault();
+      }, { passive: false });
 
       guide.addEventListener("click", (event) => {
         event.stopPropagation();
         setChat(!chat.classList.contains("is-open"));
       });
 
-      chatForm.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const text = chatInput.value.trim();
-        if (!text) return;
-        const yours = document.createElement("p");
-        yours.className = "bubble from-you";
-        yours.textContent = text;
-        const reply = document.createElement("p");
-        reply.className = "bubble from-mascot";
-        reply.textContent = "Look closer with the loupe. It stays on the spot, so you don\u2019t have to scroll the whole canvas to find the work.";
-        chatLog.append(yours, reply);
-        chatInput.value = "";
-        chatLog.scrollTop = chatLog.scrollHeight;
+      chat.querySelector(".note-close").addEventListener("click", (event) => {
+        event.stopPropagation();
+        setChat(false);
       });
 
       window.addEventListener("keydown", (event) => {
@@ -1121,8 +1269,12 @@
 
       layout();
       typeHeadline();
+      syncViewportLock();
       new ResizeObserver(layout).observe(stage);
-      phoneQuery.addEventListener("change", layout);
+      phoneQuery.addEventListener("change", () => {
+        syncViewportLock();
+        layout();
+      });
     </script>
   </body>
 </html>
