@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aerial Canvas — SDK View</title>
+    <style>
+      @font-face {
+        font-family: "Azeret Mono";
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url("aerial-assets/AzeretMono-Regular.ttf") format("truetype");
+      }
+
+      :root {
+        --paper: #f7f6f2;
+        --field: #1e1e1e;
+        --dot: #282828;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: #102018;
+        color: #1c1917;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        z-index: 0;
+        inset: -12%;
+        background: #102018 url("aerial-assets/field-background-2x.jpg") center / cover no-repeat;
+        filter: blur(22px);
+        transform: scale(1.08);
+        pointer-events: none;
+      }
+
+      .desktop {
+        position: relative;
+        z-index: 1;
+        height: 100%;
+        padding: 28px 36px 32px;
+        background: transparent;
+      }
+
+      .window {
+        height: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        border-radius: 12px;
+        overflow: hidden;
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.7) inset,
+          0 18px 50px rgba(48, 42, 32, 0.14),
+          0 2px 8px rgba(48, 42, 32, 0.06);
+      }
+
+      .titlebar {
+        height: 42px;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        padding: 0 12px;
+        background: #161616;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        color: rgba(255, 255, 255, 0.72);
+      }
+
+      .traffic {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-self: start;
+      }
+
+      .dots-ui { display: flex; gap: 6px; }
+      .dots-ui i {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        display: block;
+      }
+      .dots-ui i:nth-child(1) { background: #ff5f57; }
+      .dots-ui i:nth-child(2) { background: #febc2e; }
+      .dots-ui i:nth-child(3) { background: #28c840; }
+
+      .nav-glyphs {
+        display: flex;
+        gap: 2px;
+        margin-left: 8px;
+        color: rgba(255, 255, 255, 0.45);
+      }
+      .nav-glyphs svg { width: 16px; height: 16px; }
+
+      .title {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        color: rgba(255, 255, 255, 0.72);
+      }
+
+      .title-end {
+        justify-self: end;
+        display: flex;
+        gap: 8px;
+        color: rgba(255, 255, 255, 0.5);
+      }
+      .title-end svg { width: 15px; height: 15px; }
+
+      .stage {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        background: transparent;
+        overflow: hidden;
+        touch-action: none;
+        cursor: grab;
+      }
+      .stage.is-panning { cursor: grabbing; }
+      .loupe-btn,
+      .guide,
+      .chat { touch-action: auto; }
+
+      .stage::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background: rgba(8, 12, 14, 0.84);
+        backdrop-filter: blur(22px) saturate(1.25);
+        -webkit-backdrop-filter: blur(22px) saturate(1.25);
+      }
+
+      #view {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        display: block;
+        opacity: 0.288;
+      }
+
+      .board {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1512px;
+        height: 982px;
+        transform-origin: 0 0;
+        z-index: 2;
+      }
+
+      .sprite {
+        position: absolute;
+        display: block;
+        max-width: none;
+      }
+
+      .sway {
+        transform-origin: 50% 100%;
+        animation-name: breeze;
+        animation-timing-function: ease-in-out;
+        animation-iteration-count: infinite;
+        will-change: transform;
+      }
+      .sway-tree { animation-duration: 6.4s; animation-delay: -1.4s; }
+      .sway-hyacinth { animation-duration: 5.2s; animation-delay: -2.6s; }
+      .sway-flower { animation-duration: 4.1s; animation-delay: -0.5s; }
+
+      @keyframes breeze {
+        0%, 100% { transform: rotate(-2.2deg); }
+        50% { transform: rotate(2.6deg); }
+      }
+
+      .cloud-drift {
+        animation: cloud-shift 18s ease-in-out infinite;
+        will-change: transform;
+      }
+
+      @keyframes cloud-shift {
+        0%, 100% { transform: translate3d(0, 0, 0); }
+        50% { transform: translate3d(28px, -4px, 0); }
+      }
+
+      .mascot {
+        position: absolute;
+        left: 704px;
+        top: 454px;
+        width: 104px;
+        height: 74.076px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .mascot-motion {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transform-origin: 50% 100%;
+        animation: hop 3.8s ease-in-out infinite;
+        will-change: transform;
+      }
+
+      @keyframes hop {
+        0%, 100% { transform: translate3d(-5px, 0.8px, 0) scale(1.028, 0.972); }
+        50% { transform: translate3d(5px, -0.6px, 0) scale(0.984, 1.022); }
+      }
+
+      .mascot-body {
+        width: 104px;
+        height: 64.831px;
+        background: #272727;
+        border-radius: 43.221px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 27.733px;
+      }
+
+      .mascot-body img {
+        width: 16.2078px;
+        height: 16.2078px;
+        display: block;
+      }
+
+      .mascot-feet {
+        width: 34.667px;
+        height: 9.244px;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .mascot-feet i {
+        width: 9.244px;
+        height: 9.244px;
+        display: block;
+        background: #272727;
+        border-bottom-left-radius: 27.733px;
+        border-bottom-right-radius: 27.733px;
+      }
+
+      .headline {
+        position: absolute;
+        left: 88px;
+        top: 78px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        width: max-content;
+        max-width: 520px;
+        height: auto;
+        padding: 6px 10px 7px;
+        border: 1px solid rgba(156, 196, 255, 0.82);
+        border-radius: 3px;
+        background: rgba(10, 16, 22, 0.42);
+        color: #fff;
+        font-family: "Azeret Mono", ui-monospace, monospace;
+        font-size: 24px;
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: 0;
+        white-space: pre;
+      }
+
+      .caret {
+        width: 2px;
+        height: 18px;
+        flex: none;
+        background: #fff;
+        opacity: 1;
+        border-radius: 1px;
+        will-change: opacity;
+      }
+      .caret.is-done {
+        opacity: 0;
+        transition: opacity 480ms ease;
+      }
+
+      .loupe-btn {
+        position: absolute;
+        left: 716px;
+        top: 841px;
+        z-index: 5;
+        width: 80.765px;
+        height: 88.12px;
+        padding: 16px;
+        border: 0;
+        border-radius: 16px;
+        background: #f7f6f2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+      }
+      .loupe-btn img {
+        width: 44.171px;
+        height: 51.528px;
+        display: block;
+      }
+      .loupe-btn:hover {
+        background: #fff;
+        transform: translate3d(0, -3px, 0) scale(1.04);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.32);
+      }
+      .loupe-btn:active {
+        background: #eceae4;
+        transform: translate3d(0, 0, 0) scale(0.98);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+      }
+      .loupe-btn:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+      }
+
+      .loupe {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 4;
+        width: 184px;
+        height: 184px;
+        border-radius: 50%;
+        overflow: hidden;
+        pointer-events: none;
+        opacity: 0;
+        box-shadow:
+          0 0 0 11px #f7f6f2,
+          0 12px 28px rgba(0, 0, 0, 0.28);
+        background: var(--field);
+        will-change: transform, opacity;
+      }
+      .loupe.is-on { opacity: 1; }
+
+      .loupe-inner {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1512px;
+        height: 982px;
+        transform-origin: 0 0;
+        will-change: transform;
+        background: var(--field);
+      }
+
+      .loupe-inner canvas {
+        position: absolute;
+        inset: 0;
+        width: 1512px;
+        height: 982px;
+      }
+
+      .stage.is-loupe { cursor: none; }
+      .stage.is-loupe .loupe-btn,
+      .stage.is-loupe .guide,
+      .stage.is-loupe .chat { cursor: pointer; }
+
+      .guide {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        z-index: 6;
+        width: 52px;
+        height: 52px;
+        padding: 0;
+        border: 0;
+        border-radius: 10px;
+        background: #f7f6f2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      }
+      .guide-motion {
+        width: 35px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform-origin: 50% 50%;
+        animation: guide-bob 3.8s ease-in-out infinite;
+        will-change: transform;
+      }
+      @keyframes guide-bob {
+        0%, 100% { transform: translate3d(0, 1px, 0); }
+        50% { transform: translate3d(0, -1px, 0); }
+      }
+      .guide-pixel {
+        width: 35px;
+        height: 38px;
+        display: block;
+        image-rendering: pixelated;
+      }
+      .guide:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+        border-radius: 16px;
+      }
+      .guide[aria-expanded="true"] {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+      }
+
+      .chat {
+        position: absolute;
+        top: 78px;
+        right: 16px;
+        z-index: 6;
+        width: min(440px, calc(100% - 32px));
+        padding: 14px;
+        border-radius: 18px;
+        background: #f7f6f2;
+        color: #1c1917;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+        opacity: 0;
+        transform: translate3d(0, -8px, 0);
+        transform-origin: 100% 0;
+        pointer-events: none;
+        transition: opacity 180ms ease, transform 180ms ease;
+        will-change: transform, opacity;
+      }
+      .chat.is-open {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        pointer-events: auto;
+      }
+      .chat::after {
+        content: "";
+        position: absolute;
+        right: 18px;
+        top: -8px;
+        border-width: 0 8px 8px;
+        border-style: solid;
+        border-color: transparent transparent #f7f6f2;
+      }
+      .chat-log {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 220px;
+        overflow: auto;
+      }
+      .bubble {
+        margin: 0;
+        max-width: 100%;
+        padding: 10px 12px;
+        border-radius: 14px;
+        font-family: "Azeret Mono", ui-monospace, monospace;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+      .bubble.from-mascot {
+        background: #1e1e1e;
+        color: #f7f6f2;
+        white-space: pre-line;
+      }
+      .bubble.from-you {
+        align-self: flex-end;
+        background: #e7e4dc;
+        color: #1c1917;
+      }
+      .chat-form {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .chat-form input {
+        flex: 1;
+        min-width: 0;
+        height: 36px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 999px;
+        background: #fff;
+        color: #1c1917;
+        font: 13px/1 "Azeret Mono", ui-monospace, monospace;
+      }
+      .chat-form input:focus-visible {
+        outline: 2px solid #1e1e1e;
+        outline-offset: 1px;
+      }
+      .chat-form button {
+        height: 36px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 999px;
+        background: #1e1e1e;
+        color: #f7f6f2;
+        font: 13px/1 "Azeret Mono", ui-monospace, monospace;
+        cursor: pointer;
+      }
+
+      .dock {
+        display: none;
+      }
+
+      @media (max-width: 640px) {
+        .desktop {
+          height: 100dvh;
+          padding: 12px;
+        }
+
+        .guide {
+          top: 24px;
+          right: 24px;
+        }
+
+        .loupe-btn {
+          left: 50%;
+          top: auto;
+          bottom: calc(24px + env(safe-area-inset-bottom));
+          width: 65px;
+          height: 71px;
+          padding: 12px;
+          transform: translateX(-50%);
+          z-index: 6;
+        }
+        .loupe-btn img {
+          width: 36px;
+          height: 42px;
+        }
+        .loupe-btn:hover {
+          transform: translateX(-50%) translate3d(0, -3px, 0) scale(1.04);
+        }
+        .loupe-btn:active {
+          transform: translateX(-50%) scale(0.98);
+        }
+
+        .chat {
+          position: fixed;
+          top: auto;
+          left: 24px;
+          right: 24px;
+          bottom: calc(112px + env(safe-area-inset-bottom));
+          width: auto;
+          max-height: min(42vh, 300px);
+          transform: translate3d(0, 16px, 0);
+          transform-origin: 50% 100%;
+        }
+
+        .chat.is-open {
+          transform: translate3d(0, 0, 0);
+        }
+
+        .chat::after {
+          display: none;
+        }
+
+        .chat-log {
+          max-height: 24vh;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .sway,
+        .mascot-motion,
+        .guide-motion,
+        .cloud-drift { animation: none; }
+        .caret { opacity: 0; transition: none; }
+        .chat,
+        .loupe-btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="desktop">
+      <section class="window" aria-label="Aerial Canvas">
+        <header class="titlebar">
+          <div class="traffic">
+            <span class="dots-ui" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="nav-glyphs" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none"><path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg viewBox="0 0 16 16" fill="none"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </div>
+          <h1 class="title">Aerial Canvas — SDK View</h1>
+          <div class="title-end" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 2.7v10.6" stroke="currentColor" stroke-width="1.3"/></svg>
+            <svg viewBox="0 0 16 16" fill="none"><path d="M6 3.5h6.2V10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M3.5 6.2h6.3V13H3.5V6.2Z" stroke="currentColor" stroke-width="1.3"/></svg>
+          </div>
+        </header>
+        <div class="stage" id="stage">
+          <canvas id="view" aria-label="Dotted canvas"></canvas>
+          <div class="board" id="board"></div>
+          <div class="dock" id="dock"></div>
+          <div class="loupe" id="loupe" aria-hidden="true">
+            <div class="loupe-inner" id="loupeInner">
+              <canvas id="loupeDots" width="1512" height="982"></canvas>
+              <div class="world" id="loupeWorld"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script>
+      const DW = 1512;
+      const DH = 982;
+      const LINE = "Why not add a loupe?";
+      const CHAT_OPENING = "Small personal study in Notes-style magnification\u2014mostly here to show taste, craft, and how I prototype.\n\nWhat are my details?\na.arafaela.aguiar@outlook.com\n07931256050";
+      const stage = document.getElementById("stage");
+      const board = document.getElementById("board");
+      const view = document.getElementById("view");
+      const viewCtx = view.getContext("2d");
+      const loupe = document.getElementById("loupe");
+      const loupeInner = document.getElementById("loupeInner");
+      const loupeDots = document.getElementById("loupeDots");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const worldMarkup = `
+        <img class="sprite sway sway-tree" src="aerial-assets/tree.svg" alt="" width="117.572" height="124.479" style="left:533.223px;top:318.273px;width:117.572px;height:124.479px">
+        <img class="sprite" src="aerial-assets/cloud-line.svg" alt="" width="70.0314" height="70" style="left:501px;top:381px;width:70.0314px;height:70px">
+        <img class="sprite cloud-drift" src="aerial-assets/cloud-fill.svg" alt="" width="70.0314" height="70" style="left:854px;top:311px;width:70.0314px;height:70px">
+        <div class="mascot">
+          <div class="mascot-motion">
+            <div class="mascot-body">
+              <img src="aerial-assets/eye.svg" alt="" width="16.2078" height="16.2078">
+              <img src="aerial-assets/eye.svg" alt="" width="16.2078" height="16.2078">
+            </div>
+            <div class="mascot-feet" aria-hidden="true"><i></i><i></i></div>
+          </div>
+        </div>
+        <img class="sprite sway sway-hyacinth" src="aerial-assets/hyacinth.svg" alt="" width="91" height="91" style="left:770px;top:490px;width:91px;height:91px">
+        <img class="sprite sway sway-flower" src="aerial-assets/flower.svg" alt="" width="29.4361" height="45.2716" style="left:834.284px;top:529.582px;width:29.4361px;height:45.2716px">
+        <p class="headline"><span class="typed"></span><i class="caret" aria-hidden="true"></i></p>
+      `;
+
+      board.innerHTML = `<div class="world">${worldMarkup}</div>
+        <button class="loupe-btn" id="loupeToggle" type="button" aria-pressed="false" aria-label="Magnifying glass">
+          <img src="aerial-assets/loupe.svg" alt="" width="44.171" height="51.528">
+        </button>
+        <button class="guide" id="guide" type="button" aria-expanded="false" aria-controls="chat" aria-label="Chat with the mascot">
+          <span class="guide-motion">
+            <img class="guide-pixel" src="aerial-assets/mascot-pixel.png" alt="" width="13" height="14">
+          </span>
+        </button>
+        <div class="chat" id="chat" role="dialog" aria-label="Mascot chat" aria-hidden="true" inert>
+          <div class="chat-log" id="chatLog">
+            <p class="bubble from-mascot"></p>
+          </div>
+          <form class="chat-form" id="chatForm">
+            <input id="chatInput" type="text" placeholder="Ask about the loupe" aria-label="Message" autocomplete="off">
+            <button type="submit">Send</button>
+          </form>
+        </div>`;
+      stage.append(document.getElementById("guide"), document.getElementById("chat"));
+      document.getElementById("loupeWorld").innerHTML = worldMarkup;
+
+      const loupeBtn = document.getElementById("loupeToggle");
+      const dock = document.getElementById("dock");
+      const phoneQuery = window.matchMedia("(max-width: 640px)");
+      const CLUSTER = { x: 490, y: 300, w: 450, h: 300 };
+      let loupeOn = false;
+      let loupeZoom = 2.5;
+      let fit = 1;
+      let ox = 0;
+      let oy = 0;
+      let baseFit = 1;
+      let baseOx = 0;
+      let baseOy = 0;
+      let userZoom = 1;
+      let panX = 0;
+      let panY = 0;
+      let phone = false;
+      let wasPhone = false;
+      let pointer = null;
+      const MIN_ZOOM = 0.5;
+      const MAX_ZOOM = 4.5;
+
+      function placeChrome() {
+        phone = phoneQuery.matches;
+        const world = board.querySelector(".world");
+        const stageHeadline = stage.querySelector(":scope > .headline");
+        if (stageHeadline && world) world.append(stageHeadline);
+        if (phone) {
+          if (loupeBtn.parentElement !== stage) stage.append(loupeBtn);
+          loupeBtn.style.left = "";
+          loupeBtn.style.top = "";
+          return;
+        }
+        if (loupeBtn.parentElement !== board) board.append(loupeBtn);
+        const headline = board.querySelector(".headline");
+        if (headline) {
+          headline.style.left = "";
+          headline.style.top = "";
+          headline.style.width = "";
+          headline.style.maxWidth = "";
+          headline.style.height = "";
+          headline.style.whiteSpace = "";
+          headline.style.fontSize = "";
+        }
+        loupeBtn.style.left = "";
+        loupeBtn.style.top = "";
+      }
+
+      function pinPhoneChrome(rect) {
+        const inset = 24 / fit;
+        const viewLeft = -ox / fit;
+        const viewTop = -oy / fit;
+        const viewRight = (rect.width - ox) / fit;
+        const headline = board.querySelector(".headline");
+        if (headline) {
+          const guideClear = 84 / fit;
+          const maxW = Math.max(140, viewRight - viewLeft - inset - guideClear);
+          headline.style.left = `${viewLeft + inset}px`;
+          headline.style.top = `${viewTop + inset + 24 / fit}px`;
+          headline.style.width = "max-content";
+          headline.style.maxWidth = `${maxW}px`;
+          headline.style.height = "auto";
+          headline.style.whiteSpace = "nowrap";
+          headline.style.fontSize = `${22 / fit}px`;
+          if (headline.scrollWidth > headline.clientWidth + 1) {
+            const fitted = (22 / fit) * (headline.clientWidth / headline.scrollWidth);
+            headline.style.fontSize = `${fitted}px`;
+          }
+        }
+      }
+
+      function paintDots(ctx, width, height, originX, originY, scale, color) {
+        ctx.fillStyle = color || "#282828";
+        const radius = Math.max(0.45, 1.5 * scale);
+        const step = 19 * scale;
+        if (step < 0.5) return;
+        const startCol = Math.floor(((-4 - originX) / scale + 486) / 19) - 1;
+        const endCol = Math.ceil(((width + 4 - originX) / scale + 486) / 19) + 1;
+        for (let i = startCol; i <= endCol; i++) {
+          const x = originX + (-486 + i * 19) * scale;
+          const odd = i % 2 === 1;
+          let y = originY + (-926 + (odd ? 28.5 : 0)) * scale;
+          if (y < -4) y += Math.ceil((-4 - y) / step) * step;
+          for (; y < height + 4; y += step) {
+            ctx.beginPath();
+            ctx.arc(x + radius, y + radius, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function paintLoupeDots() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        loupeDots.width = DW * dpr;
+        loupeDots.height = DH * dpr;
+        const ctx = loupeDots.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = "#1e1e1e";
+        ctx.fillRect(0, 0, DW, DH);
+        paintDots(ctx, DW, DH, 0, 0, 1);
+      }
+
+      function layout() {
+        placeChrome();
+        if (phone !== wasPhone) {
+          userZoom = 1;
+          panX = 0;
+          panY = 0;
+          wasPhone = phone;
+        }
+        const rect = stage.getBoundingClientRect();
+        if (phone) {
+          const pad = 24;
+          const topReserve = 64 + pad;
+          const bottomReserve = 112 + pad;
+          const innerW = Math.max(120, rect.width - pad * 2);
+          const availH = Math.max(120, rect.height - topReserve - bottomReserve);
+          fit = Math.min(innerW / CLUSTER.w, availH / CLUSTER.h);
+          ox = pad + innerW / 2 - (CLUSTER.x + CLUSTER.w / 2) * fit;
+          oy = topReserve + availH / 2 - (CLUSTER.y + CLUSTER.h / 2) * fit;
+          baseFit = fit;
+          baseOx = ox;
+          baseOy = oy;
+          pinPhoneChrome(rect);
+        } else {
+          fit = Math.min(rect.width / DW, rect.height / DH);
+          ox = (rect.width - DW * fit) / 2;
+          oy = (rect.height - DH * fit) / 2;
+          baseFit = fit;
+          baseOx = ox;
+          baseOy = oy;
+        }
+        renderView();
+      }
+
+      function clampView(rect) {
+        const margin = 120;
+        const bw = DW * fit;
+        const bh = DH * fit;
+        ox = Math.min(rect.width - margin, Math.max(margin - bw, ox));
+        oy = Math.min(rect.height - margin, Math.max(margin - bh, oy));
+      }
+
+      function syncPan(rect) {
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const worldCx = (cx - baseOx) / baseFit;
+        const worldCy = (cy - baseOy) / baseFit;
+        panX = ox - (cx - worldCx * fit);
+        panY = oy - (cy - worldCy * fit);
+      }
+
+      function renderView() {
+        const rect = stage.getBoundingClientRect();
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        fit = baseFit * userZoom;
+        const worldCx = (cx - baseOx) / baseFit;
+        const worldCy = (cy - baseOy) / baseFit;
+        ox = cx - worldCx * fit + panX;
+        oy = cy - worldCy * fit + panY;
+        clampView(rect);
+        syncPan(rect);
+        board.style.transform = `translate3d(${ox}px, ${oy}px, 0) scale(${fit})`;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const bitmapW = Math.max(1, Math.round(rect.width * dpr));
+        const bitmapH = Math.max(1, Math.round(rect.height * dpr));
+        if (view.width !== bitmapW || view.height !== bitmapH) {
+          view.width = bitmapW;
+          view.height = bitmapH;
+        }
+        viewCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        viewCtx.clearRect(0, 0, rect.width, rect.height);
+        paintDots(viewCtx, rect.width, rect.height, ox, oy, fit, "rgba(255,255,255,0.9)");
+        if (pointer && loupeOn) placeLoupe(pointer.x, pointer.y);
+      }
+
+      function zoomAt(sx, sy, factor) {
+        const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, userZoom * factor));
+        if (Math.abs(next - userZoom) < 0.0001) return;
+        const wx = (sx - ox) / fit;
+        const wy = (sy - oy) / fit;
+        userZoom = next;
+        fit = baseFit * userZoom;
+        ox = sx - wx * fit;
+        oy = sy - wy * fit;
+        const rect = stage.getBoundingClientRect();
+        clampView(rect);
+        syncPan(rect);
+        renderView();
+      }
+
+      function placeLoupe(x, y) {
+        let lx = (x - ox) / fit;
+        let ly = (y - oy) / fit;
+        let inside = lx >= 0 && ly >= 0 && lx <= DW && ly <= DH;
+        if (phone) {
+          lx = Math.min(DW, Math.max(0, lx));
+          ly = Math.min(DH, Math.max(0, ly));
+          inside = true;
+        }
+        const overButton = pointer && pointer.overButton;
+        const show = loupeOn && inside && !overButton;
+        loupe.classList.toggle("is-on", show);
+        stage.classList.toggle("is-loupe", show);
+        if (!show) return;
+        const radius = 92;
+        loupe.style.transform = `translate3d(${x - radius}px, ${y - radius}px, 0)`;
+        loupeInner.style.transform = `translate3d(${radius}px, ${radius}px, 0) scale(${fit * loupeZoom}) translate3d(${-lx}px, ${-ly}px, 0)`;
+      }
+
+      function setLoupe(on) {
+        loupeOn = on;
+        loupeBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        if (!on) {
+          loupe.classList.remove("is-on");
+          stage.classList.remove("is-loupe");
+        } else if (pointer) {
+          placeLoupe(pointer.x, pointer.y);
+        }
+      }
+
+      const pointers = new Map();
+      let panning = false;
+      let pinch = null;
+
+      function stagePoint(event) {
+        const rect = stage.getBoundingClientRect();
+        return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      }
+
+      function onChrome(event) {
+        return Boolean(event.target.closest && event.target.closest(".loupe-btn, .guide, .chat, button, input, textarea"));
+      }
+
+      stage.addEventListener("pointerdown", (event) => {
+        if (onChrome(event)) return;
+        if (event.button !== 0 && event.pointerType === "mouse") return;
+        pointers.set(event.pointerId, stagePoint(event));
+        if (pointers.size === 1 && !loupeOn) {
+          panning = true;
+          stage.classList.add("is-panning");
+          stage.setPointerCapture(event.pointerId);
+        }
+        if (pointers.size === 2) {
+          panning = false;
+          stage.classList.remove("is-panning");
+          const pts = [...pointers.values()];
+          pinch = {
+            dist: Math.max(1, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)),
+            mid: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 },
+          };
+        }
+      });
+
+      stage.addEventListener("pointermove", (event) => {
+        const point = stagePoint(event);
+        pointer = {
+          x: point.x,
+          y: point.y,
+          overButton: onChrome(event),
+        };
+        const prev = pointers.get(event.pointerId);
+        if (prev) pointers.set(event.pointerId, point);
+        if (pointers.size >= 2 && pinch) {
+          const pts = [...pointers.values()];
+          const dist = Math.max(1, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+          const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+          panX += mid.x - pinch.mid.x;
+          panY += mid.y - pinch.mid.y;
+          renderView();
+          zoomAt(mid.x, mid.y, dist / pinch.dist);
+          pinch = { dist, mid };
+          return;
+        }
+        if (panning && prev) {
+          panX += point.x - prev.x;
+          panY += point.y - prev.y;
+          renderView();
+          return;
+        }
+        if (loupeOn) placeLoupe(pointer.x, pointer.y);
+      });
+
+      function endPointer(event) {
+        pointers.delete(event.pointerId);
+        if (pointers.size < 2) pinch = null;
+        if (pointers.size === 0) {
+          panning = false;
+          stage.classList.remove("is-panning");
+        }
+      }
+
+      stage.addEventListener("pointerup", endPointer);
+      stage.addEventListener("pointercancel", endPointer);
+
+      stage.addEventListener("pointerleave", () => {
+        pointer = null;
+        loupe.classList.remove("is-on");
+        stage.classList.remove("is-loupe");
+      });
+
+      stage.addEventListener("wheel", (event) => {
+        if (event.target.closest && event.target.closest(".chat, .guide, input, textarea")) return;
+        event.preventDefault();
+        const point = stagePoint(event);
+        if (loupeOn && !event.ctrlKey && !event.metaKey) {
+          const step = event.deltaY < 0 ? 0.1 : -0.1;
+          loupeZoom = Math.min(5, Math.max(1.5, Math.round((loupeZoom + step) * 10) / 10));
+          if (pointer) placeLoupe(pointer.x, pointer.y);
+          return;
+        }
+        if (event.ctrlKey || event.metaKey) {
+          const unit = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+          zoomAt(point.x, point.y, Math.exp(-unit * 0.0016));
+          return;
+        }
+        const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
+        panX -= event.deltaX * scale;
+        panY -= event.deltaY * scale;
+        renderView();
+      }, { passive: false });
+
+      loupeBtn.addEventListener("click", () => setLoupe(!loupeOn));
+
+      window.addEventListener("keydown", (event) => {
+        if (event.key.toLowerCase() !== "l" || event.metaKey || event.ctrlKey || event.altKey) return;
+        if (event.target.closest("input, textarea")) return;
+        setLoupe(!loupeOn);
+      });
+
+      function typeHeadline() {
+        const nodes = document.querySelectorAll(".typed");
+        const carets = document.querySelectorAll(".caret");
+        if (reduceMotion) {
+          nodes.forEach((node) => { node.textContent = LINE; });
+          carets.forEach((caret) => caret.classList.add("is-done"));
+          return;
+        }
+        let index = 0;
+        const tick = () => {
+          index += 1;
+          const slice = LINE.slice(0, index);
+          nodes.forEach((node) => { node.textContent = slice; });
+          if (index < LINE.length) {
+            window.setTimeout(tick, 58);
+          } else {
+            carets.forEach((caret) => caret.classList.add("is-done"));
+          }
+        };
+        window.setTimeout(tick, 240);
+      }
+
+      const guide = document.getElementById("guide");
+      const chat = document.getElementById("chat");
+      const chatLog = document.getElementById("chatLog");
+      const chatForm = document.getElementById("chatForm");
+      const chatInput = document.getElementById("chatInput");
+      chatLog.querySelector(".from-mascot").textContent = CHAT_OPENING;
+
+      function setChat(open) {
+        chat.classList.toggle("is-open", open);
+        chat.inert = !open;
+        chat.setAttribute("aria-hidden", open ? "false" : "true");
+        guide.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open) chatInput.focus();
+      }
+
+      guide.addEventListener("click", (event) => {
+        event.stopPropagation();
+        setChat(!chat.classList.contains("is-open"));
+      });
+
+      chatForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+        const yours = document.createElement("p");
+        yours.className = "bubble from-you";
+        yours.textContent = text;
+        const reply = document.createElement("p");
+        reply.className = "bubble from-mascot";
+        reply.textContent = "Look closer with the loupe. It stays on the spot, so you don\u2019t have to scroll the whole canvas to find the work.";
+        chatLog.append(yours, reply);
+        chatInput.value = "";
+        chatLog.scrollTop = chatLog.scrollHeight;
+      });
+
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && chat.classList.contains("is-open")) {
+          setChat(false);
+        }
+      });
+
+      paintLoupeDots();
+      layout();
+      typeHeadline();
+      new ResizeObserver(layout).observe(stage);
+      phoneQuery.addEventListener("change", layout);
+    </script>
+  </body>
+</html>
