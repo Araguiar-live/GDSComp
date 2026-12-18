@@ -485,20 +485,27 @@ export function ReviewScreen({
             { count: "2", monthly: 65, label: "Small team" },
             { count: "4", monthly: 82, label: "Larger team" },
           ].map((option) => {
-            const selected = quote?.employees === Number(option.count) && !state.priceOutOfDate;
+            const count = Number(option.count);
+            const pending = state.recalculating && state.pendingEmployees === count;
+            const selected = quote?.employees === count && !state.priceOutOfDate && !state.recalculating;
+            const correcting = pending && quote?.employees === 2 && count === 4;
             return (
               <button
                 key={option.count}
                 type="button"
-                aria-pressed={selected}
+                aria-pressed={selected || pending}
+                aria-busy={pending}
+                disabled={state.recalculating}
                 onClick={() => onSaveEdit(option.count)}
-                className={`relative overflow-hidden rounded-3xl border p-3 text-left shadow-[0_10px_30px_rgba(0,7,41,0.04)] transition duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.99] sm:p-5 ${selected ? "border-[#00b37d] bg-[#00b37d] text-white" : "sheen border-[#e4eeea] bg-white"}`}
+                className={`relative overflow-hidden rounded-3xl border p-3 text-left shadow-[0_10px_30px_rgba(0,7,41,0.04)] transition duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.99] disabled:cursor-wait sm:p-5 ${selected || pending ? "border-[#00b37d] bg-[#00b37d] text-white" : "sheen border-[#e4eeea] bg-white"}`}
               >
-                {selected ? <SmokeWash /> : null}
-                <p className={`relative text-xs font-bold tracking-wide ${selected ? "text-[#d9f4ec]" : "text-[#006b4b]"}`}>{selected ? "Selected" : "Choose"}</p>
-                <p className={`relative mt-2 text-base font-bold sm:text-lg ${selected ? "text-white" : "text-[#010030]"}`}>{option.label}</p>
-                <p className={`relative text-sm ${selected ? "text-white/80" : "text-[#625f73]"}`}>{option.count} employees</p>
-                <p className={`relative mt-3 text-right text-2xl font-bold sm:text-3xl ${selected ? "text-white" : "text-[#010030]"}`}>
+                {selected || pending ? <SmokeWash /> : null}
+                <p className={`relative text-xs font-bold tracking-wide ${selected || pending ? "text-[#d9f4ec]" : "text-[#006b4b]"}`}>
+                  {correcting ? "New configuration" : pending ? "Updating…" : selected ? "Selected" : "Choose"}
+                </p>
+                <p className={`relative mt-2 text-base font-bold sm:text-lg ${selected || pending ? "text-white" : "text-[#010030]"}`}>{option.label}</p>
+                <p className={`relative text-sm ${selected || pending ? "text-white/80" : "text-[#625f73]"}`}>{option.count} employees</p>
+                <p className={`relative mt-3 text-right text-2xl font-bold sm:text-3xl ${selected || pending ? "text-white" : "text-[#010030]"}`}>
                   {formatPounds(option.monthly)}
                   <span className="text-sm font-semibold"> /mo</span>
                 </p>
@@ -553,7 +560,11 @@ export function ReviewScreen({
                       {faq.question}
                       <span aria-hidden>{open ? "−" : "+"}</span>
                     </button>
-                    {open ? <p className="pb-3 text-sm leading-relaxed text-[#625f73]">{faq.answer}</p> : null}
+                    <div className={`grid transition-[grid-template-rows] duration-200 ease-out ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                      <div className="min-h-0 overflow-hidden">
+                        <p className="pb-3 text-sm leading-relaxed text-[#625f73]">{faq.answer}</p>
+                      </div>
+                    </div>
                   </div>
                 );
               })}
@@ -580,7 +591,16 @@ export function ReviewScreen({
           <p className="relative text-xs font-medium text-[#d9f4ec]">Starting cover</p>
           <p className="relative text-lg font-bold">Recommended for Willow</p>
           <p className="relative text-sm text-white/80">Public liability and shop equipment</p>
-          <p key={quote ? `${quote.employees}-${quote.monthly}` : "empty"} className={`rise-in relative mt-3 text-3xl font-bold ${state.priceOutOfDate ? "line-through" : ""}`}>
+          {state.recalculating || state.newConfiguration ? (
+            <p className="relative mt-3 rounded-xl bg-white/15 px-3 py-2 text-sm font-bold" role="status" aria-live="polite">
+              {state.recalculating && state.savedQuote?.employees === 2 && state.pendingEmployees === 4
+                ? "New configuration. Updating the quote…"
+                : state.recalculating
+                  ? "Updating the quote…"
+                  : "New configuration"}
+            </p>
+          ) : null}
+          <p key={state.recalculating ? "updating" : quote ? `${quote.employees}-${quote.monthly}` : "empty"} aria-busy={state.recalculating} className={`rise-in relative mt-3 text-3xl font-bold ${state.priceOutOfDate ? "line-through" : ""} ${state.recalculating ? "animate-pulse" : ""}`}>
             {quote ? formatPounds(quote.monthly) : "—"}
             <span className="text-sm font-medium"> /mo</span>
           </p>
@@ -640,7 +660,16 @@ export function ReviewScreen({
               </div>
             </form>
           ) : (
-            <p className="mt-1 text-[0.7875rem] leading-[1.125rem] text-[#625f73] sm:text-sm sm:leading-5">Saved count: {quote ? quote.employees : state.answers.employees}. A saved change must be accepted again.</p>
+            <>
+              <p className="mt-1 text-[0.7875rem] leading-[1.125rem] text-[#625f73] sm:text-sm sm:leading-5">
+                {state.recalculating
+                  ? "Updating the quote…"
+                  : `Saved count: ${quote ? quote.employees : state.answers.employees}. A saved change must be accepted again.`}
+              </p>
+              {state.newConfiguration && !state.recalculating ? (
+                <p className="mt-2 text-sm font-semibold text-[#006b4b]" role="status">New configuration</p>
+              ) : null}
+            </>
           )}
         </div>
         <div className="mt-4 flex items-end justify-between border-t border-[#e4eeea] pt-4">
@@ -659,7 +688,7 @@ export function ReviewScreen({
         <ArrowButton
           arrowEnd
           type="button"
-          disabled={accepted ? !canPay : !quote || state.priceOutOfDate || !!state.recalcError}
+          disabled={state.recalculating || (accepted ? !canPay : !quote || state.priceOutOfDate || !!state.recalcError)}
           onClick={accepted ? onCheckout : onAccept}
           className={summaryCta}
         >
@@ -765,6 +794,15 @@ export function CheckoutScreen({
             <div>
               <h2 className="text-lg font-bold text-[#010030]">Payment</h2>
               <p className="mt-1 text-sm text-[#625f73]">Test checkout. These options use the same demo payment. Nothing is charged.</p>
+              <p className="mt-2 text-sm font-semibold text-[#006b4b]" role="status" aria-live="polite">
+                {method === "apple"
+                  ? "Apple Pay selected."
+                  : method === "paypal"
+                    ? "PayPal selected."
+                    : method === "google"
+                      ? "Google Pay selected."
+                      : "Card selected. The test card fields are open."}
+              </p>
             </div>
             <div className="grid gap-3">
               <button
@@ -897,6 +935,9 @@ export function CheckoutScreen({
             <p className="relative text-xs font-medium text-[#d9f4ec]">Due today</p>
             <p className="relative text-lg font-bold">First month for Willow</p>
             <p className="relative text-sm text-white/80">{quote ? `${quote.employees} employees` : "No accepted quote"}</p>
+            {state.newConfiguration && quote?.employees === 4 ? (
+              <p className="relative mt-2 text-sm font-bold" role="status">New configuration</p>
+            ) : null}
             <p className="relative mt-3 text-3xl font-bold">
               {quote ? formatPounds(quote.monthly) : "—"}
               <span className="text-sm font-medium"> /mo</span>
@@ -963,10 +1004,12 @@ export function CheckoutScreen({
 
 export function ConfirmationScreen({
   quote,
+  newConfiguration = false,
   onRestart,
   onBookCall,
 }: {
   quote: SavedQuote;
+  newConfiguration?: boolean;
   onRestart: () => void;
   onBookCall: () => void;
 }) {
@@ -983,6 +1026,9 @@ export function ConfirmationScreen({
           {FIXTURE.businessName}&apos;s demo policy is active. One payment went through. This is not a real policy, and nothing else will be charged.
         </p>
         <p className="relative mt-6 text-2xl font-bold">{POLICY_REF}</p>
+        {newConfiguration && quote.employees === 4 ? (
+          <p className="relative mt-3 text-sm font-bold text-[#d9f4ec]" role="status">New configuration</p>
+        ) : null}
       </section>
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4 px-1">

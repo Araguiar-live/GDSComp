@@ -73,6 +73,8 @@ export function BakeryFlow() {
         acceptedQuote: same ? current.acceptedQuote : null,
         priceOutOfDate: false,
         recalcError: false,
+        recalculating: false,
+        newConfiguration: current.savedQuote?.employees === 2 && next.employees === 4,
         pendingEmployees: null,
         editingEmployees: false,
         employeeInput: String(next.employees),
@@ -81,12 +83,42 @@ export function BakeryFlow() {
     });
   }, []);
 
+  useEffect(() => {
+    if (!state.recalculating || state.pendingEmployees == null) return;
+    const pending = state.pendingEmployees;
+    const timer = window.setTimeout(() => {
+      setState((current) => {
+        if (!current.recalculating || current.pendingEmployees !== pending) return current;
+        const monthly = priceForEmployees(pending);
+        if (monthly == null) return { ...current, recalculating: false, pendingEmployees: null };
+        const next = { employees: pending, monthly };
+        const changed = !quotesMatch(current.savedQuote, next);
+        return {
+          ...current,
+          answers: { ...current.answers, employees: pending },
+          savedQuote: next,
+          acceptedQuote: changed ? null : current.acceptedQuote,
+          editingEmployees: false,
+          employeeInput: String(pending),
+          employeeError: null,
+          priceOutOfDate: false,
+          recalcError: false,
+          recalculating: false,
+          newConfiguration: current.savedQuote?.employees === 2 && pending === 4,
+          pendingEmployees: null,
+        };
+      });
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [state.recalculating, state.pendingEmployees]);
+
   function saveEmployees(raw?: string) {
     setState((current) => {
       const parsed = validateEmployeeCount(raw ?? current.employeeInput);
       if (!parsed.ok) {
         return { ...current, employeeError: parsed.error };
       }
+      if (current.recalculating) return current;
       if (current.failNextRecalc) {
         return {
           ...current,
@@ -102,18 +134,25 @@ export function BakeryFlow() {
       const monthly = priceForEmployees(parsed.value);
       if (monthly == null) return current;
       const next = { employees: parsed.value, monthly };
-      const changed = !quotesMatch(current.savedQuote, next);
+      if (quotesMatch(current.savedQuote, next)) {
+        return {
+          ...current,
+          editingEmployees: false,
+          employeeInput: String(parsed.value),
+          employeeError: null,
+          recalculating: false,
+          pendingEmployees: null,
+        };
+      }
       return {
         ...current,
-        answers: { ...current.answers, employees: parsed.value },
-        savedQuote: next,
-        acceptedQuote: changed ? null : current.acceptedQuote,
         editingEmployees: false,
         employeeInput: String(parsed.value),
         employeeError: null,
         priceOutOfDate: false,
         recalcError: false,
-        pendingEmployees: null,
+        recalculating: true,
+        pendingEmployees: parsed.value,
       };
     });
   }
@@ -338,7 +377,7 @@ export function BakeryFlow() {
           />
         ) : null}
         {state.stage === "confirmation" && state.acceptedQuote ? (
-          <ConfirmationScreen quote={state.acceptedQuote} onRestart={reset} onBookCall={() => setCallOpen(true)} />
+          <ConfirmationScreen quote={state.acceptedQuote} newConfiguration={state.newConfiguration} onRestart={reset} onBookCall={() => setCallOpen(true)} />
         ) : null}
         </div>
       </main>

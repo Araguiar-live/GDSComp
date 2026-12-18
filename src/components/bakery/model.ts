@@ -65,6 +65,8 @@ export type JourneyState = {
   employeeError: string | null;
   priceOutOfDate: boolean;
   recalcError: boolean;
+  recalculating: boolean;
+  newConfiguration: boolean;
   pendingEmployees: number | null;
   failNextRecalc: boolean;
   failNextPayment: boolean;
@@ -187,6 +189,8 @@ export function initialJourney(): JourneyState {
     employeeError: null,
     priceOutOfDate: false,
     recalcError: false,
+    recalculating: false,
+    newConfiguration: false,
     pendingEmployees: null,
     failNextRecalc: false,
     failNextPayment: false,
