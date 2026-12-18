@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+bakery-dist
 build
 dist-ssr
 .netlify-production-preview

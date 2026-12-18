@@ -9,13 +9,13 @@
     "preview:5173": "vite preview --port 5173 --strictPort",
     "preview:netlify": "bun scripts/serve-netlify-production.ts",
     "sync:netlify": "bun scripts/sync-netlify-production.ts",
-    "build": "vite build --config playground/shopify/vite.config.js && (node scripts/copy-render-build.js || bun scripts/copy-render-build.js)",
+    "build": "vite build --config scripts/bakery-static/vite.config.ts && (node scripts/copy-render-build.js || bun scripts/copy-render-build.js)",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
     "build:playground": "vite build --config playground/shopify/vite.config.js",
-    "build:render": "vite build --config playground/shopify/vite.config.js && (node scripts/copy-render-build.js || bun scripts/copy-render-build.js)",
+    "build:render": "vite build --config scripts/bakery-static/vite.config.ts && (node scripts/copy-render-build.js || bun scripts/copy-render-build.js)",
     "copy:render": "node scripts/copy-render-build.js || bun scripts/copy-render-build.js"
   },
   "dependencies": {

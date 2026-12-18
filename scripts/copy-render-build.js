@@ -2,17 +2,15 @@ import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 /**
- * Nitro (TanStack Start) writes a Cloudflare worker to `.output` and hashed
- * assets to `.output/public` — there is no index.html, so Render's static
- * host 404s. The playground Vite MPA *does* emit a static site. Copy that
- * into every folder Render might publish.
+ * Render publishes `dist` at the repo root. The Ease & Co. static build
+ * lands in `bakery-dist`; copy that site into every folder Render might publish.
  */
-const playgroundDist = resolve("playground/shopify/dist");
-const playgroundIndex = join(playgroundDist, "index.html");
+const bakeryDist = resolve("bakery-dist");
+const bakeryIndex = join(bakeryDist, "index.html");
 
-if (!existsSync(playgroundIndex)) {
-  console.error("Playground static build is missing index.html.");
-  console.error(`Expected: ${playgroundIndex}`);
+if (!existsSync(bakeryIndex)) {
+  console.error("Ease & Co. static build is missing index.html.");
+  console.error(`Expected: ${bakeryIndex}`);
   process.exit(1);
 }
 
@@ -28,10 +26,10 @@ for (const dest of dests) {
     rmSync(dest, { recursive: true, force: true });
     mkdirSync(dest, { recursive: true });
   }
-  cpSync(playgroundDist, dest, { recursive: true });
+  cpSync(bakeryDist, dest, { recursive: true });
   if (!existsSync(join(dest, "index.html"))) {
     console.error(`Publish directory is missing index.html: ${dest}`);
     process.exit(1);
   }
-  console.log(`Render static site: ${playgroundDist} → ${dest}`);
+  console.log(`Render static site: ${bakeryDist} → ${dest}`);
 }
