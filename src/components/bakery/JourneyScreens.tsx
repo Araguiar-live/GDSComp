@@ -46,9 +46,9 @@ const navyDots = {
   WebkitMaskImage: "linear-gradient(118deg, transparent 0%, rgba(0,0,0,0.35) 28%, rgba(0,0,0,0.7) 70%)",
 } as const;
 
-function DetailField({ label, value, onEdit, wide = false }: { label: string; value: string; onEdit?: () => void; wide?: boolean }) {
+function DetailField({ label, value, onEdit, wide = false, joined = false }: { label: string; value: string; onEdit?: () => void; wide?: boolean; joined?: boolean }) {
   return (
-    <div className={`sheen flex min-h-[92px] flex-col justify-center rounded-3xl border border-[#e4eeea] bg-white px-5 py-4 ${wide ? "sm:col-span-2" : ""}`}>
+    <div className={`sheen flex min-h-[92px] flex-col justify-center bg-white px-5 py-4 ${joined ? `border-b border-[#e4eeea] last:border-b-0 sm:rounded-3xl sm:border sm:last:border-b ${wide ? "sm:col-span-2" : ""}` : `rounded-3xl border border-[#e4eeea] ${wide ? "sm:col-span-2" : ""}`}`}>
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-semibold text-[#010030]">{label}</p>
         {onEdit ? (
@@ -146,7 +146,7 @@ export function SummaryScreen({
     ];
     return (
       <div className="rise-in grid items-start gap-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.78fr)]">
-        <div className="order-2 flex min-w-0 flex-col gap-10 lg:order-1">
+        <div className="order-1 flex min-w-0 flex-col gap-10 lg:order-1">
           <div className="flex items-center justify-between gap-6">
             <div>
               <p className="text-xs font-bold tracking-[0.14em] text-[#00a171]">BUILDING THE QUOTE · {FIXTURE.businessName}</p>
@@ -166,16 +166,16 @@ export function SummaryScreen({
               Back
             </button>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             {[
               { count: "2", monthly: 65, label: "Small team" },
               { count: "4", monthly: 82, label: "Larger team" },
             ].map((option) => (
-              <div key={option.count} className="sheen rounded-3xl border border-[#e4eeea] bg-white p-5 text-left shadow-[0_10px_30px_rgba(0,7,41,0.04)]">
+              <div key={option.count} className="sheen rounded-3xl border border-[#e4eeea] bg-white p-3 text-left shadow-[0_10px_30px_rgba(0,7,41,0.04)] sm:p-5">
                 <p className="text-xs font-bold tracking-wide text-[#006b4b]">Waiting</p>
-                <p className="mt-2 text-lg font-bold text-[#010030]">{option.label}</p>
+                <p className="mt-2 text-base font-bold text-[#010030] sm:text-lg">{option.label}</p>
                 <p className="text-sm text-[#625f73]">{option.count} employees</p>
-                <p className="mt-3 text-3xl font-bold text-[#010030]">
+                <p className="mt-3 text-right text-2xl font-bold text-[#010030] sm:text-3xl">
                   {formatPounds(option.monthly)}
                   <span className="text-sm font-semibold"> /mo</span>
                 </p>
@@ -192,9 +192,9 @@ export function SummaryScreen({
                   key={label}
                   className={`sheen flex items-center justify-between gap-4 bg-white p-5 sm:p-8 ${
                     index === 0
-                      ? "rounded-t-[2.5rem] border border-[#e4eeea]"
+                      ? "rounded-t-3xl border border-[#e4eeea]"
                       : index === GENERATE_STEPS.length - 1
-                        ? "rounded-b-[2.5rem] border-x border-b border-[#e4eeea]"
+                        ? "rounded-b-3xl border-x border-b border-[#e4eeea]"
                         : "border-x border-b border-[#e4eeea]"
                   }`}
                 >
@@ -205,9 +205,9 @@ export function SummaryScreen({
             })}
           </ol>
         </div>
-        <aside className="sheen order-1 rounded-3xl border border-[#e4eeea] bg-white p-5 pb-24 shadow-[0_12px_40px_rgba(0,7,41,0.06)] lg:sticky lg:top-24 lg:order-2 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
+        <aside className="sheen order-2 rounded-3xl border border-[#e4eeea] bg-white p-5 pb-24 shadow-[0_12px_40px_rgba(0,7,41,0.06)] lg:sticky lg:top-24 lg:order-2 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
           <p className="text-xs font-bold tracking-[0.14em] text-[#00a171]">SUMMARY</p>
-          <div className="relative mt-3 overflow-hidden rounded-2xl bg-[#00b37d] p-4 text-white">
+          <div className="relative mt-3 overflow-hidden rounded-3xl bg-[#00b37d] p-4 text-white">
             <div aria-hidden className="pointer-events-none absolute inset-0" style={navyDots} />
             <p className="relative text-xs font-medium text-[#d9f4ec]">Starting cover</p>
             <p className="relative text-lg font-bold">Recommended for Willow</p>
@@ -480,7 +480,7 @@ export function ReviewScreen({
             Back
           </button>
       </div>
-      <div className="order-2 grid grid-cols-2 gap-3 sm:gap-4 lg:col-start-1 lg:row-start-2">
+      <div className="order-2 mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:col-start-1 lg:row-start-2 lg:mt-0">
           {[
             { count: "2", monthly: 65, label: "Small team" },
             { count: "4", monthly: 82, label: "Larger team" },
@@ -519,7 +519,7 @@ export function ReviewScreen({
             <article
               key={cover.name}
               className={`sheen bg-white p-5 sm:p-8 ${
-                index === 0 ? "rounded-t-[2.5rem] border border-[#e4eeea]" : index === covers.length - 1 ? "rounded-b-[2.5rem] border-x border-b border-[#e4eeea]" : "border-x border-b border-[#e4eeea]"
+                index === 0 ? "rounded-t-3xl border border-[#e4eeea]" : index === covers.length - 1 ? "rounded-b-3xl border-x border-b border-[#e4eeea]" : "border-x border-b border-[#e4eeea]"
               }`}
             >
               <div className="flex items-start justify-between gap-4">
@@ -569,7 +569,7 @@ export function ReviewScreen({
                 );
               })}
             </div>
-            <div className="sheen flex h-full flex-col rounded-3xl border border-[#e4eeea] bg-white p-5 md:sticky md:top-24">
+            <div className="sheen hidden h-full flex-col rounded-3xl border border-[#e4eeea] bg-white p-5 md:sticky md:top-24 md:flex">
               <h3 className="text-lg font-bold text-[#010030]">Have a question?</h3>
               <p className="mt-2 text-sm leading-relaxed text-[#625f73]">
                 Talk through Willow Bakery’s cover. This prototype does not place a call or send an email.
@@ -586,7 +586,7 @@ export function ReviewScreen({
       <aside className="sheen order-3 max-h-[22rem] overflow-y-auto overscroll-y-contain rounded-3xl border border-[#e4eeea] bg-white shadow-[0_12px_40px_rgba(0,7,41,0.06)] lg:sticky lg:top-24 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100dvh-8rem)] lg:p-3.5">
         <div className="p-3.5 lg:p-0">
         <p className="text-xs font-bold tracking-[0.14em] text-[#00a171]">SUMMARY</p>
-        <div className="relative mt-3 overflow-hidden rounded-2xl bg-[#00b37d] p-4 text-white">
+        <div className="relative mt-3 overflow-hidden rounded-3xl bg-[#00b37d] p-4 text-white">
           <div aria-hidden className="pointer-events-none absolute inset-0" style={navyDots} />
           <p className="relative text-xs font-medium text-[#d9f4ec]">Starting cover</p>
           <p className="relative text-lg font-bold">Recommended for Willow</p>
@@ -735,24 +735,24 @@ export function CheckoutScreen({
             : `Pay ${formatPounds(quote.monthly)} now`;
   return (
     <form
-      className="flex flex-col gap-8"
+      className="flex flex-col gap-8 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pb-0"
       onSubmit={(event) => {
         event.preventDefault();
         onPay();
       }}
     >
       <EaseBanner />
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(300px,0.78fr)]">
-        <div className="order-2 flex min-w-0 flex-col gap-8 lg:order-1">
-          <div>
+      <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1.7fr)_minmax(300px,0.78fr)] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-8 max-lg:contents lg:col-start-1 lg:row-start-1">
+          <div className="max-lg:order-1">
             <p className="text-xs font-bold tracking-[0.14em] text-[#00a171]">TEST PAYMENT · {FIXTURE.businessName}</p>
             <h1 className="mt-1 text-2xl font-bold text-[#010030] sm:text-3xl">Pay the first month</h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#625f73]">
               Test checkout. Nothing is charged and no real policy is issued. The card is already filled in.
             </p>
           </div>
-          <article className="relative overflow-hidden rounded-[2rem] bg-[#00b37d] text-left text-white">
-            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[2rem]">
+          <article className="relative overflow-hidden rounded-3xl bg-[#00b37d] text-left text-white max-lg:order-2">
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
               <SmokeWash />
               <div
                 aria-hidden
@@ -771,7 +771,7 @@ export function CheckoutScreen({
                   {TEST_PAYMENT.number} · {TEST_PAYMENT.expiry} · {TEST_PAYMENT.cvc}
                 </p>
               </div>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="mt-0 hidden gap-3 lg:grid lg:grid-cols-3">
                 <div className="rounded-2xl border border-white/30 bg-[#006b4b] px-4 py-3">
                   <p className="text-xs font-semibold text-white/80">Selected</p>
                   <p className="mt-1 text-lg font-bold">{quote ? `${formatPounds(quote.monthly)} /mo` : "—"}</p>
@@ -790,7 +790,7 @@ export function CheckoutScreen({
               </div>
             </div>
           </article>
-          <div className="sheen grid gap-5 rounded-3xl border border-[#e4eeea] bg-white p-5 shadow-[0_12px_40px_rgba(0,7,41,0.06)] sm:p-8">
+          <div className="sheen grid gap-5 rounded-3xl border border-[#e4eeea] bg-white p-5 shadow-[0_12px_40px_rgba(0,7,41,0.06)] max-lg:order-3 sm:p-8">
             <div>
               <h2 className="text-lg font-bold text-[#010030]">Payment</h2>
               <p className="mt-1 text-sm text-[#625f73]">Test checkout. These options use the same demo payment. Nothing is charged.</p>
@@ -882,11 +882,12 @@ export function CheckoutScreen({
             </div>
           </div>
           {state.paymentError ? (
-            <p className="rounded-2xl border border-[#000729] bg-white px-4 py-3 text-sm font-semibold text-[#010030]" role="alert">
+            <p className="rounded-2xl border border-[#000729] bg-white px-4 py-3 text-sm font-semibold text-[#010030] max-lg:order-3" role="alert">
               Error: {state.paymentError} Your accepted quote and these card details are still here.
             </p>
           ) : null}
-          <section>
+        </div>
+          <section className="max-lg:order-5 lg:col-start-1 lg:row-start-2">
             <p className="text-xs font-bold tracking-[0.14em] text-[#00a171]">FAQ & HELP</p>
             <h2 className="mt-1 text-xl font-bold text-[#010030]">Questions about this quote</h2>
             <div className="mt-4 grid items-start gap-4 md:grid-cols-[minmax(0,1.2fr)_minmax(220px,0.8fr)]">
@@ -913,7 +914,7 @@ export function CheckoutScreen({
                   );
                 })}
               </div>
-              <div className="sheen flex h-full flex-col rounded-3xl border border-[#e4eeea] bg-white p-5 md:sticky md:top-24">
+              <div className="sheen hidden h-full flex-col rounded-3xl border border-[#e4eeea] bg-white p-5 md:sticky md:top-24 md:flex">
                 <h3 className="text-lg font-bold text-[#010030]">Have a question?</h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#625f73]">
                   Talk through Willow Bakery’s cover. This prototype does not place a call or send an email.
@@ -926,11 +927,10 @@ export function CheckoutScreen({
               </div>
             </div>
           </section>
-        </div>
-        <aside className="sheen order-1 flex flex-col rounded-3xl border border-[#e4eeea] bg-white p-5 shadow-[0_12px_40px_rgba(0,7,41,0.06)] lg:sticky lg:top-24 lg:order-2 lg:h-[calc(100dvh-8rem)] lg:overflow-hidden">
+        <aside className="sheen flex flex-col rounded-3xl border border-[#e4eeea] bg-white p-5 shadow-[0_12px_40px_rgba(0,7,41,0.06)] max-lg:order-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-8rem)] lg:overflow-hidden">
           <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
           <p className="text-xs font-bold tracking-[0.14em] text-[#00a171]">SUMMARY</p>
-          <div className="relative mt-3 overflow-hidden rounded-2xl bg-[#00b37d] p-4 text-white">
+          <div className="relative mt-3 hidden overflow-hidden rounded-3xl bg-[#00b37d] p-4 text-white lg:block">
             <div aria-hidden className="pointer-events-none absolute inset-0" style={navyDots} />
             <p className="relative text-xs font-medium text-[#d9f4ec]">Due today</p>
             <p className="relative text-lg font-bold">First month for Willow</p>
@@ -1035,15 +1035,15 @@ export function ConfirmationScreen({
           <h2 className="text-base text-[#23203a]">Your cover</h2>
           <p className="text-sm text-[#625f73]">Demo policy</p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <DetailField label="Status" value="Active demo policy" />
-          <DetailField label="Bakery" value={FIXTURE.businessName} />
-          <DetailField wide label="Cover dates" value={`${COVER_START} to ${COVER_END}`} />
-          <DetailField label="Employees" value={String(quote.employees)} />
-          <DetailField label="Price" value={`${formatPounds(quote.monthly)} a month`} />
-          <DetailField wide label="Payments" value={`12 × ${formatPounds(quote.monthly)} = ${formatPounds(quote.monthly * 12)}`} />
-          <DetailField label="Paid today" value={`${formatPounds(quote.monthly)}, the first month`} />
-          <DetailField label="Fees" value="None" />
+        <div className="overflow-hidden rounded-3xl border border-[#e4eeea] bg-white sm:grid sm:grid-cols-2 sm:gap-3 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent">
+          <DetailField joined label="Status" value="Active demo policy" />
+          <DetailField joined label="Bakery" value={FIXTURE.businessName} />
+          <DetailField joined wide label="Cover dates" value={`${COVER_START} to ${COVER_END}`} />
+          <DetailField joined label="Employees" value={String(quote.employees)} />
+          <DetailField joined label="Price" value={`${formatPounds(quote.monthly)} a month`} />
+          <DetailField joined wide label="Payments" value={`12 × ${formatPounds(quote.monthly)} = ${formatPounds(quote.monthly * 12)}`} />
+          <DetailField joined label="Paid today" value={`${formatPounds(quote.monthly)}, the first month`} />
+          <DetailField joined label="Fees" value="None" />
         </div>
       </section>
       <section className="sheen rounded-3xl border border-[#e4eeea] bg-white p-5 shadow-[0_12px_40px_rgba(0,7,41,0.06)] sm:p-8">

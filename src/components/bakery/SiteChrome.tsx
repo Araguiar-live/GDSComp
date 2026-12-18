@@ -319,7 +319,7 @@ export function SiteFooter({
           </div>
         </div>
       </div>
-      <div className="bg-[#00010a] text-[#f7fdfb] sm:fixed sm:inset-x-0 sm:bottom-0 sm:z-30">
+      <div className="bg-[#000729] text-[#f7fdfb] sm:fixed sm:inset-x-0 sm:bottom-0 sm:z-30">
         <div className="flex w-full flex-col gap-3 px-2 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-10 lg:px-[84px]">
           <p className="text-xs font-semibold tracking-[0.14em]">EASE & CO. / INDEPENDENT BUSINESS INSURANCE</p>
           <p className="text-sm text-[#d9f4ec]">Prototype only · No real policy or payment</p>
